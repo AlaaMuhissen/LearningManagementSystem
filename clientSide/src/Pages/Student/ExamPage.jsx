@@ -1,12 +1,12 @@
 import API_URL from '../../config/api.js';
 import apiFetch from '../../config/apiFetch.js';
-import  { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Box, Typography, CircularProgress, LinearProgress, Button, Paper, Chip } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../Components/Login/AuthContext';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import DragContainer from '../../Components/Game/DragContainer';
+import ExamDropSlot from '../../Components/Game/ExamDropSlot';
 import BlocksDiv from '../../Components/Game/BlocksDiv';
 import Editor from '@monaco-editor/react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -23,9 +23,9 @@ function ExamPage() {
   const [exercises, setExercises] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  // Drag exercises: userAnswer[i] is the block in slot i (or empty)
   const [userAnswer, setUserAnswer] = useState([]);
   const [freeCode, setFreeCode] = useState('');
-  const [isRun, setIsRun] = useState(false);
   const [preview, setPreview] = useState('');
   const [timeLeft, setTimeLeft] = useState(null);
   const [assignmentId, setAssignmentId] = useState(null);
@@ -133,7 +133,7 @@ function ExamPage() {
       toast.success('Correct! 🎉');
       // Show phone preview for HTML/CSS
       if (['html', 'css'].includes(currentExercise?.language?.toLowerCase())) {
-        const html = userAnswer?.map(b => b.value).join('') || freeCode;
+        const html = userAnswer.filter(Boolean).map(b => b.value).join('') || freeCode;
         setResultHtml(html);
         setShowPhone(true);
       }
@@ -148,7 +148,6 @@ function ExamPage() {
         setCurrentIndex(i => i + 1);
         setUserAnswer([]);
         setFreeCode('');
-        setIsRun(false);
         setPreview('');
         setShowPhone(false);
         setResultHtml('');
@@ -172,8 +171,28 @@ function ExamPage() {
     navigate(`/examResult/${exam_id}/${score}/${exercises.length}`);
   };
 
-  const handleDragCorrect = () => {
-    handleCorrectAnswer(JSON.stringify(userAnswer));
+  // Put a block in a slot. A block can only be in one slot, so moving it
+  // from slot 2 to slot 4 empties slot 2.
+  const placeBlock = useCallback((index, block) => {
+    setUserAnswer(prev => {
+      const next = [...prev];
+      for (let i = 0; i < next.length; i++) {
+        if (next[i]?.id === block.id) next[i] = null;
+      }
+      next[index] = block;
+      return next;
+    });
+  }, []);
+
+  // Send the blocks in slot order. The server grades by the block text.
+  const handleDragSubmit = () => {
+    const slotCount = currentExercise.blocks?.length || 0;
+    const filled = Array.from({ length: slotCount }, (_, i) => userAnswer[i]);
+    if (filled.some(b => !b)) {
+      toast.warning('Fill every slot before submitting');
+      return;
+    }
+    handleCorrectAnswer(JSON.stringify(filled.map(b => ({ value: b.value }))));
   };
 
   const handleFreeCodeSubmit = () => {
@@ -239,34 +258,22 @@ function ExamPage() {
             <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 4 }}>
               <Box sx={{ flex: 1 }}>
                 <Typography variant="body2" color="#a0c4ff" sx={{ mb: 1 }}>
-                  {currentExercise.level === 1 ? 'Drop blocks in order:' : 'Arrange all blocks:'}
+                  Put the blocks in the right order, then submit:
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {currentExercise.blocks?.map((block, i) => (
-                    <DragContainer
+                  {currentExercise.blocks?.map((_, i) => (
+                    <ExamDropSlot
                       key={i}
-                      boardId={block.id}
-                      level={currentExercise.level}
-                      availableBlocks={currentExercise.blocks}
-                      setUserAnswerCallback={setUserAnswer}
-                      userAnswer={userAnswer}
-                      isRun={isRun}
-                      answerBlockNum={currentExercise.blocks?.length}
-                      onCorrectAnswer={handleDragCorrect}
-                      counter={() => {}}
-                      tempC={0}
+                      index={i}
+                      block={userAnswer[i]}
+                      blocks={currentExercise.blocks}
+                      onPlace={placeBlock}
                     />
                   ))}
                 </Box>
-                {currentExercise.level === 2 && (
-                  <Button
-                    variant="contained"
-                    sx={{ mt: 2 }}
-                    onClick={() => { setIsRun(true); handleDragCorrect(); }}
-                  >
-                    Run
-                  </Button>
-                )}
+                <Button variant="contained" sx={{ mt: 2 }} onClick={handleDragSubmit}>
+                  ✓ Submit
+                </Button>
               </Box>
               <Box sx={{ flex: 1 }}>
                 <BlocksDiv availableBlocks={currentExercise.blocks || []} />

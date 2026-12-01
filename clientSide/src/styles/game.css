@@ -57,6 +57,8 @@
   font-weight: 600;
   color: #64ffda;
   letter-spacing: 0.3px;
+  /* Keep leading spaces so Python indentation shows; still no wrapping */
+  white-space: pre;
 }
 
 /* Grip dots */
