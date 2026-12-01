@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { createContext, useContext, useState, useEffect } from 'react';
 
 
@@ -8,7 +9,7 @@ export const SyllabusProvider = ({ children }) => {
   const [syllabus, setSyllabus] = useState([]);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/syllabus/getSyllabus/CodeQuest`)
+    apiFetch(`${API_URL}/api/syllabus/getSyllabus/CodeQuest`)
       .then(res => res.json())
       .then(data => {
         setSyllabus(data);

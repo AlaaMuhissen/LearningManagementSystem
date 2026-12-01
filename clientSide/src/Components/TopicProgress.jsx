@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { useEffect, useState } from 'react';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import LevelProgress from './LevelProgress';
@@ -13,7 +14,7 @@ const TopicProgress = ({ syllabus_id, studentId, topic, topicProgress, calculate
   const fetchLevelsProgressData = async (topic_id) => {
     try {
       if (studentId) {
-        const response = await fetch(`${API_URL}/api/progress/getLevelProgress/${studentId}/${syllabus_id}/${topic_id}`);
+        const response = await apiFetch(`${API_URL}/api/progress/getLevelProgress/${studentId}/${syllabus_id}/${topic_id}`);
         const data = await response.json();
         setLevelProgressData(Array.isArray(data) ? data : []);
       }
@@ -25,7 +26,7 @@ const TopicProgress = ({ syllabus_id, studentId, topic, topicProgress, calculate
   const fetchLevelData = async (language_name, topic_name) => {
     try {
       if (studentId) {
-        const response = await fetch(`${API_URL}/api/topics/getLevelAndQuestionNumForTopic/${syllabus_id}/${language_name}/${topic_name}`);
+        const response = await apiFetch(`${API_URL}/api/topics/getLevelAndQuestionNumForTopic/${syllabus_id}/${language_name}/${topic_name}`);
         const data = await response.json();
         setLevelData(Array.isArray(data) ? data : []);
       }

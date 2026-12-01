@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { Box, TextField, Button, Typography, FormControlLabel, Switch, CircularProgress } from '@mui/material';
 import { getAuth } from 'firebase/auth';
@@ -84,7 +85,7 @@ function EditExamForm({ exam, onSaved, onClose }) {
   useEffect(() => {
     const fetchExercises = async () => {
       const token = await refreshIdToken();
-      const res = await fetch(`${API_URL}/api/teacher/exercises/${userData.id}`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/exercises/${userData.id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
@@ -106,7 +107,7 @@ function EditExamForm({ exam, onSaved, onClose }) {
     setLoading(true);
     const token = await refreshIdToken();
     try {
-      const res = await fetch(`${API_URL}/api/teacher/exams/${exam.id}`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/exams/${exam.id}`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({

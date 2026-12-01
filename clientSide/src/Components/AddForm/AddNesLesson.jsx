@@ -1,5 +1,6 @@
 import { getAuth } from 'firebase/auth';
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState } from 'react';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
@@ -39,7 +40,7 @@ function AddNewLessonForm() {
       code: code,
     };
 
-    fetch(`${API_URL}/api/lessons/addNewLesson`, {
+    apiFetch(`${API_URL}/api/lessons/addNewLesson`, {
       method: 'POST',
       body: JSON.stringify(newLesson),
       headers: {

@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -24,18 +25,18 @@ function LanguagePie({ syllabus_id }) {
     const fetchData = async () => {
       try {
         // Get all language names
-        const lanRes = await fetch(`${API_URL}/api/syllabus/getLanguagesNameFromSyllabus/${syllabus_id}`);
+        const lanRes = await apiFetch(`${API_URL}/api/syllabus/getLanguagesNameFromSyllabus/${syllabus_id}`);
         const lanData = await lanRes.json();
 
         // Get all topics
-        const topicsRes = await fetch(`${API_URL}/api/topics/getTopicsBasedOnSyllabusId/${syllabus_id}`);
+        const topicsRes = await apiFetch(`${API_URL}/api/topics/getTopicsBasedOnSyllabusId/${syllabus_id}`);
         const topicsData = await topicsRes.json();
 
         // Get topic progress
         const results = await Promise.all(
           lanData.map(async (lan, index) => {
             const langId = index + 1;
-            const progRes = await fetch(`${API_URL}/api/progress/getTopicProgress/${studentId}/${syllabus_id}/${langId}`);
+            const progRes = await apiFetch(`${API_URL}/api/progress/getTopicProgress/${studentId}/${syllabus_id}/${langId}`);
             const progData = await progRes.json();
 
             const totalTopics = topicsData.filter(t => t.language_id === langId).length;

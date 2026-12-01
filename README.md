@@ -147,6 +147,8 @@ cd LearningManagementSystem
 cd serverSide
 npm install
 # create a .env file — see Environment Variables below
+# run the migration once against your database:
+psql "$DATABASE_URL" -f db/migrations/001_auth_and_points.sql
 npm start
 ```
 
@@ -166,6 +168,7 @@ The app should now be running locally, with the frontend talking to your local b
 ```env
 PORT=3000
 DATABASE_URL=your_postgres_connection_string
+DATABASE_CA_CERT=your_database_ca_certificate_pem   # Aiven: "CA certificate" on the service page
 GEMINI_API_KEY=your_gemini_api_key
 FIREBASE_PROJECT_ID=your_firebase_project_id
 FIREBASE_SERVICE_ACCOUNT=your_firebase_service_account
@@ -182,6 +185,14 @@ VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
 ```
 
 > **Note:** if you deploy the frontend (e.g. to Vercel), make sure `VITE_API_URL` points at your deployed backend, not `localhost` — a build-time env var pointing at `localhost` gets baked into the production bundle and will silently fail for anyone but you.
+
+## 🔒 Security Model
+
+- Every request that reads or changes user data must carry a Firebase ID token (`Authorization: Bearer <token>`). The client adds it automatically through `src/config/apiFetch.js`.
+- The server maps the token to a CodeQuest user by `firebase_uid` and then checks **who** is asking, not just whether they are logged in: students can only read and change their own progress, teachers can only manage their own exercises, exams and students, and only admins can delete accounts.
+- Points are never sent by the client. The server checks the answer, takes the reward from the database, and records it in `points_award`, so each question or exercise pays out once.
+- Exam answers are graded on the server and the exam score is counted from the stored answers. Students never receive the answer key.
+- The AI endpoints require login and are rate limited per user.
 
 ## 🎨 Design System
 

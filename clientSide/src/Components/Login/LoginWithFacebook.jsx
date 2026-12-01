@@ -3,6 +3,7 @@ import { auth } from '../../config/firebase';
 import { signInWithPopup, FacebookAuthProvider } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import BoyAvatar from '/boy.png';
 import GirlAvatar from '/girl.png';
 
@@ -38,7 +39,7 @@ export default function LoginWithFacebook() {
       const user = result.user;
       const idToken = await user.getIdToken();
 
-      const res = await fetch(`${API_URL}/api/students/getStudent/${encodeURIComponent(user.email)}`, {
+      const res = await apiFetch(`${API_URL}/api/user/getStudent/${encodeURIComponent(user.email)}`, {
         headers: { Authorization: `Bearer ${idToken}` },
       });
       const data = res.ok ? await safeJson(res) : null;
@@ -56,7 +57,7 @@ export default function LoginWithFacebook() {
       }
 
       // New user — create them, and confirm it worked before navigating
-      const createRes = await fetch(`${API_URL}/api/students/addNewStudent`, {
+      const createRes = await apiFetch(`${API_URL}/api/user/addNewStudent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../config/firebase';
@@ -13,7 +14,7 @@ export default function LoginWithEmail() {
 
   const fetchUserRole = async (email) => {
     try {
-      const response = await fetch(`${API_URL}/api/students/getStudent/${encodeURIComponent(email)}`);
+      const response = await apiFetch(`${API_URL}/api/user/getStudent/${encodeURIComponent(email)}`);
       if (response.ok) {
         const data = await response.json();
         return data.role;

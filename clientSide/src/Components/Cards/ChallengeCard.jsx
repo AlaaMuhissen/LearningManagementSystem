@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTopics } from '../TopicsContext';
@@ -25,7 +26,7 @@ function ChallengeCard({ questionNum, levelColor }) {
     try {
       if (!topicData || !studentId) return;
 
-      const progressRes = await fetch(
+      const progressRes = await apiFetch(
         `${API_URL}/api/progress/getLevelStatus/${syllabusId}/${topicData.language_id}/${topicData.topic_name}/${levelNum}/${studentId}`
       );
       const progressData = await progressRes.json();

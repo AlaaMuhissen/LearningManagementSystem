@@ -1,25 +1,23 @@
-// routes/aiExerciseRoutes.js
-//
-// Mount this in your main server file:
-//   import aiExerciseRoutes from './routes/aiExerciseRoutes.js';
-//   app.use('/api/ai', aiExerciseRoutes);
-//
+// routes/aiExercise.routes.js
 // Requires GEMINI_API_KEY in your .env (see geminiService.js for setup).
 
 import express from 'express';
 import { generateExercise, chatWithBot } from '../services/geminiService.js';
+import { authenticate } from '../middleware/isAuth.js';
+import { rateLimitPerUser } from '../middleware/rateLimit.js';
 
 const router = express.Router();
+
+// Logged-in users only, and a per-user cap so nobody can drain the Gemini quota.
+router.use(...authenticate, rateLimitPerUser({ max: 30, windowMs: 15 * 60 * 1000 }));
 
 // POST /api/ai/generate-exercise
 // body: { language: 'html'|'css'|'javascript'|'python'|'java', level: 1|2|3, topic?: string }
 //
 // Returns a full exercise object (question_text, blocks, hint, expected_output,
-// test_cases, reward). This does NOT save anything to the database — the caller
-// decides what to do with it:
+// test_cases, reward). This does NOT save anything to the database:
 //   - TeacherExerciseForm pre-fills its create form with this, teacher reviews/edits/saves
-//   - StudentPractice uses it directly as an ephemeral question, checking the
-//     student's answer against expected_output/test_cases on the client
+//   - StudentPractice uses it directly as an ephemeral question (no points are given for these)
 router.post('/generate-exercise', async (req, res) => {
   const { language, level, topic } = req.body;
 
@@ -37,19 +35,19 @@ router.post('/generate-exercise', async (req, res) => {
 });
 
 // POST /api/ai/chat
-// body: { role: 'student'|'teacher', message: string, history?: [{role:'user'|'bot', text}], context?: object }
+// body: { message: string, history?: [{role:'user'|'bot', text}], context?: object }
 //
-// The robot button uses this for both modes:
-//  - student: tutor mode — guides, never hands over the finished solution
-//  - teacher: advisor mode — give it { context } with student/syllabus stats
-//    (pull from whatever the teacher dashboard already has loaded — no need
-//    for this route to query the DB itself) and it'll reference them directly
+// Mode comes from the user's role, not the request:
+//  - students get tutor mode (guides, never hands over the finished solution)
+//  - teachers and admins get advisor mode
 router.post('/chat', async (req, res) => {
-  const { role, message, history, context } = req.body;
+  const { message, history, context } = req.body;
 
   if (!message?.trim()) {
     return res.status(400).json({ error: 'message is required' });
   }
+
+  const role = ['teacher', 'admin'].includes(req.user.role) ? 'teacher' : 'student';
 
   try {
     const reply = await chatWithBot({ role, message, history, context });

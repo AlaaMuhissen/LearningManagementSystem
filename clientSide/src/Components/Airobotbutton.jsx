@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { useState, useRef, useEffect } from 'react';
 import { Box, Typography, TextField, IconButton, CircularProgress } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
@@ -59,7 +60,7 @@ export default function AIRobotButton({ context: teacherContext }) {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/ai/chat`, {
+      const res = await apiFetch(`${API_URL}/api/ai/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

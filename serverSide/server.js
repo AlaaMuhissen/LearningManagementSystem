@@ -1,9 +1,7 @@
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import { errorHandler } from './middleware/errorHandler.js';
-import StudentsRoutes from './routes/Student/students.routes.js';
 import TopicsRoutes from './routes/Student/topics.routes.js';
 import SyllabusRoutes from './routes/syllabus.routes.js';
 import QuestionAndAnswerRoutes from './routes/Student/questionAndAnswer.routes.js';
@@ -13,15 +11,13 @@ import LessonsRoutes from './routes/lessons.routes.js';
 import ExercisesRoutes from './routes/exercises.routes.js';
 import ExamsRoutes from './routes/exams.routes.js';
 import TeacherRoutes from './routes/teacher.routes.js';
-import 
-AiExerciseRoutes from './routes/aiExercise.routes.js';
+import AiExerciseRoutes from './routes/aiExercise.routes.js';
 dotenv.config();
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use('/api/students', StudentsRoutes);
 app.use('/api/topics', TopicsRoutes);
 app.use('/api/syllabus', SyllabusRoutes);
 app.use('/api/QA', QuestionAndAnswerRoutes);

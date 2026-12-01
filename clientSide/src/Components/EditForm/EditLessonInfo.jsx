@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -29,7 +30,7 @@ function EditLessonInfo({ row, onClose }) {
 
   const handleSave = async () => {
     const token = await refreshIdToken();
-    fetch(`${API_URL}/api/lessons/updateLessonDetails/${row.id}`, {
+    apiFetch(`${API_URL}/api/lessons/updateLessonDetails/${row.id}`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ subject, description, code }),

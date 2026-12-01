@@ -1,5 +1,6 @@
 import { getAuth } from 'firebase/auth';
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState, useEffect } from 'react';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
@@ -27,7 +28,7 @@ function AddNewExerciseForm() {
 
   const fetchAvailableLessons = async () => {
     try {
-      const response = await fetch(`${API_URL}/api/lessons/getAllLessons`);
+      const response = await apiFetch(`${API_URL}/api/lessons/getAllLessons`);
       if (response.ok) {
         const data = await response.json();
         setAvailableLessons(data);
@@ -62,7 +63,7 @@ function AddNewExerciseForm() {
       lessonid: selectedLesson,
     };
 
-    fetch(`${API_URL}/api/exercises/addNewExercise`, {
+    apiFetch(`${API_URL}/api/exercises/addNewExercise`, {
       method: 'POST',
       body: JSON.stringify(newExercise),
       headers: {

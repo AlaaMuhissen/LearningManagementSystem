@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { Box, Typography, CircularProgress, Avatar } from '@mui/material';
 import { useAuth } from '../../Components/Login/AuthContext';
@@ -95,12 +96,12 @@ export default function TeacherStats() {
       const token = await refreshIdToken();
       const h = { Authorization: `Bearer ${token}` };
       const [stRes, exRes, examRes, exSubRes, examSubRes, hintRes] = await Promise.all([
-        fetch(`${API_URL}/api/teacher/students/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/exercises/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/exams/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/exerciseSubmissions/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/examSubmissions/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/hintUsage/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/students/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/exercises/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/exams/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/exerciseSubmissions/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/examSubmissions/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/hintUsage/${userData.id}`, { headers: h }),
       ]);
       const [students, exercises, exams, exSubs, examSubs, hints] = await Promise.all([
         stRes.json(), exRes.json(), examRes.json(),
