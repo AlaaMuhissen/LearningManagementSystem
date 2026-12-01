@@ -1,11 +1,10 @@
 import API_URL from '../../config/api.js';
+import GameDndProvider from '../../Components/Game/GameDndProvider';
 import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Box, Typography, CircularProgress, LinearProgress, Button, Paper, Chip } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../Components/Login/AuthContext';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import ExamDropSlot from '../../Components/Game/ExamDropSlot';
 import BlocksDiv from '../../Components/Game/BlocksDiv';
 import Editor from '@monaco-editor/react';
@@ -254,7 +253,7 @@ function ExamPage() {
 
         {/* Level 1 & 2 — Drag & Drop */}
         {currentExercise?.level <= 2 && (
-          <DndProvider backend={HTML5Backend}>
+          <GameDndProvider>
             <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 4 }}>
               <Box sx={{ flex: 1 }}>
                 <Typography variant="body2" color="#a0c4ff" sx={{ mb: 1 }}>
@@ -279,7 +278,7 @@ function ExamPage() {
                 <BlocksDiv availableBlocks={currentExercise.blocks || []} />
               </Box>
             </Box>
-          </DndProvider>
+          </GameDndProvider>
         )}
 
         {/* Level 3 — Free Coding */}
