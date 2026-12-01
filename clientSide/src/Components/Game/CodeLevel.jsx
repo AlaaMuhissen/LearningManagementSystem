@@ -37,14 +37,6 @@ export default function CodeLevel({
     setHasRun(true);
   };
 
-  // const checkIfAlreadyCompleted = async () => {
-  //   try {
-  //     const res = await apiFetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${lanId}/${topic}/${level}/${userId}`);
-  //     const data = await res.json();
-  //     return data.isTopicCompleted === true;
-  //   } catch { return false; }
-  // };
-
   const saveProgress = async () => {
     try {
       await apiFetch(`${API_URL}/api/progress/updateProgress`, {
@@ -70,19 +62,17 @@ export default function CodeLevel({
       return;
     }
 
-    // Basic validation — check if code contains expected HTML tags
-    const codeLower = code.toLowerCase().replace(/\s/g, '');
-    const hasContent = codeLower.length > 30;
-
-    if (!hasContent) {
-      toast.error('Your code looks too short. Try writing a complete solution!');
+    // The server checks the code and gives this question's points once
+    const result = await claimQuestionReward({ question_id: questionId, code });
+    if (!result.ok) {
+      toast.error(result.status === 400
+        ? "Not quite yet. Re-read the task and check your code covers every part of it."
+        : 'Could not check your answer right now. Please try again.');
       return;
     }
 
     setIsCorrect(true);
     toast.success('Great job! Moving to next challenge...');
-    // The server checks the code and gives this question's points once
-    await claimQuestionReward({ question_id: questionId, code });
     await saveProgress();
 
     setTimeout(() => {

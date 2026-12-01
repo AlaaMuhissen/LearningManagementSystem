@@ -28,7 +28,7 @@ import TeacherDashboard from '../../Pages/Teacher/TeacherDashboard';
 import StudentExams from '../../Pages/Student/StudentExams';
 import JoinTeacher from '../../Pages/Student/JoinTeacher';
 import StudentPractice from '../../Pages/Student/StudentPractice';
-import TeacherStats from '../../Pages/Teacher/Teacherstats';
+import TeacherStats from '../../Pages/Teacher/TeacherStats';
 
 const drawerWidth = 260;
  

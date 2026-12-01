@@ -545,7 +545,8 @@ export const getStudentPracticeExercises = async (req, res) => {
        ORDER BY ea.assigned_at DESC`,
       [student_id]
     );
-    res.status(200).json(rows);
+    // Students must not receive the answer key
+    res.status(200).json(rows.map(({ expected_output, test_cases, example_solution, ...rest }) => rest));
   } catch (error) {
     console.error('Error fetching practice exercises:', error);
     res.status(500).json({ error: 'Internal server error' });
