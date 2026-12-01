@@ -2,6 +2,19 @@ import pool from '../config/db.js';
 import crypto from 'crypto';
 import { awardPoints, hintWasUsed } from '../services/points.js';
 
+// What a student may see of an exercise: no answer key, and blocks shuffled
+// with throwaway ids, because the stored block ids are in answer order.
+// Grading only uses the block text, so the ids don't need to survive.
+function forStudent({ expected_output, test_cases, example_solution, ...exercise }) {
+  if (!Array.isArray(exercise.blocks)) return exercise;
+  const blocks = exercise.blocks.map((b) => ({ id: crypto.randomBytes(6).toString('hex'), value: b.value }));
+  for (let i = blocks.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
+  }
+  return { ...exercise, blocks };
+}
+
 // Keep only the ids in `studentIds` that are linked to this teacher.
 async function onlyMyStudents(teacherId, studentIds) {
   if (!Array.isArray(studentIds) || studentIds.length === 0) return [];
@@ -414,9 +427,7 @@ export const getExamExercises = async (req, res) => {
       [exam_id]
     );
     // Students must not receive the answer key
-    const result = canSeeAnswers
-      ? rows
-      : rows.map(({ expected_output, test_cases, example_solution, ...rest }) => rest);
+    const result = canSeeAnswers ? rows : rows.map(forStudent);
     res.status(200).json(result);
   } catch (error) {
     console.error('Error fetching exam exercises:', error);
@@ -546,7 +557,7 @@ export const getStudentPracticeExercises = async (req, res) => {
       [student_id]
     );
     // Students must not receive the answer key
-    res.status(200).json(rows.map(({ expected_output, test_cases, example_solution, ...rest }) => rest));
+    res.status(200).json(rows.map(forStudent));
   } catch (error) {
     console.error('Error fetching practice exercises:', error);
     res.status(500).json({ error: 'Internal server error' });

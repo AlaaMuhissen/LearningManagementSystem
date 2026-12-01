@@ -79,8 +79,9 @@ test('students do not receive the answer key, and only see exams assigned to the
   db.on('SELECT EXISTS', (params) => ({
     rows: [{ is_owner: false, is_assigned: String(params[1]) === '1' }],
   }));
+  const blocks = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, value: `line ${i + 1}` }));
   db.on('FROM teacher_exam_exercise tee JOIN teacher_exercise', () => ({
-    rows: [{ id: 4, question_text: 'q', expected_output: '<h1>Hi</h1>', test_cases: '["x"]' }],
+    rows: [{ id: 4, question_text: 'q', expected_output: '<h1>Hi</h1>', test_cases: '["x"]', blocks }],
   }));
 
   const assigned = await request(app).get('/api/teacher/examExercises/3').set(auth('student'));
@@ -88,6 +89,25 @@ test('students do not receive the answer key, and only see exams assigned to the
   assert.equal(assigned.body[0].expected_output, undefined);
   assert.equal(assigned.body[0].test_cases, undefined);
 
+  // Same blocks, but ids are not the stored ones and the order is not a giveaway
+  const sent = assigned.body[0].blocks;
+  assert.deepEqual(sent.map((b) => b.value).sort(), blocks.map((b) => b.value).sort());
+  assert.ok(sent.every((b) => typeof b.id === 'string' && !blocks.some((o) => String(o.id) === b.id)));
+  let sameOrder = 0;
+  for (let i = 0; i < 20; i++) {
+    const again = await request(app).get('/api/teacher/examExercises/3').set(auth('student'));
+    if (again.body[0].blocks.map((b) => b.value).join() === blocks.map((b) => b.value).join()) sameOrder++;
+  }
+  assert.ok(sameOrder < 3, 'blocks should come back shuffled');
+
   const notAssigned = await request(app).get('/api/teacher/examExercises/3').set(auth('student2'));
   assert.equal(notAssigned.status, 403);
+});
+
+test('grading uses slot order, so filling slots in any order works', async () => {
+  // The client now sends blocks in slot order with text only; ids are irrelevant
+  const res = await submit('student', {
+    assignment_id: 1, exercise_id: 4, answer: JSON.stringify([{ value: '<h1>' }, { value: 'Hi' }]),
+  });
+  assert.equal(res.body.is_correct, true);
 });
