@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState, useEffect } from 'react';
 import {
   Box, Paper, Typography, Button, Chip, CircularProgress,
@@ -19,7 +20,7 @@ function StudentExams() {
 
   useEffect(() => {
     if (!userData?.id) return;
-    fetch(`${API_URL}/api/teacher/studentExams/${userData.id}`)
+    apiFetch(`${API_URL}/api/teacher/studentExams/${userData.id}`)
       .then(res => res.json())
       .then(data => {
         setExams(Array.isArray(data) ? data : []);

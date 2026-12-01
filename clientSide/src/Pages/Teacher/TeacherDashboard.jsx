@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import {
   Box, Typography, Button, Chip, Tab, Tabs,
@@ -139,14 +140,14 @@ function TeacherDashboard({ activeTab }) {
       const token = await refreshIdToken();
       const h = { Authorization: `Bearer ${token}` };
       const [codeRes, stRes, exRes, examRes, exSubRes, examSubRes, hintRes, retryRes] = await Promise.all([
-        fetch(`${API_URL}/api/teacher/joinCode/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/students/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/exercises/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/exams/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/exerciseSubmissions/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/examSubmissions/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/hintUsage/${userData.id}`, { headers: h }),
-        fetch(`${API_URL}/api/teacher/retryStats/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/joinCode/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/students/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/exercises/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/exams/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/exerciseSubmissions/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/examSubmissions/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/hintUsage/${userData.id}`, { headers: h }),
+        apiFetch(`${API_URL}/api/teacher/retryStats/${userData.id}`, { headers: h }),
       ]);
       const [cD, sD, eD, exD, esD, easD, hD, rD] = await Promise.all([
         codeRes.json(), stRes.json(), exRes.json(), examRes.json(),
@@ -172,7 +173,7 @@ function TeacherDashboard({ activeTab }) {
   const publishExerciseNow = async () => {
     if (!selectedStudentsForEx.length) return toast.error('Select at least one student');
     const token = await refreshIdToken();
-    await fetch(`${API_URL}/api/teacher/exercises/${publishExercise.id}/publish`, {
+    await apiFetch(`${API_URL}/api/teacher/exercises/${publishExercise.id}/publish`, {
       method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ student_ids: selectedStudentsForEx }),
     });
@@ -181,20 +182,20 @@ function TeacherDashboard({ activeTab }) {
 
   const deleteExercise = async (id) => {
     const token = await refreshIdToken();
-    await fetch(`${API_URL}/api/teacher/exercises/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    await apiFetch(`${API_URL}/api/teacher/exercises/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     toast.success('Deleted'); fetchAll();
   };
 
   const deleteExam = async (id) => {
     const token = await refreshIdToken();
-    await fetch(`${API_URL}/api/teacher/exams/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+    await apiFetch(`${API_URL}/api/teacher/exams/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     toast.success('Deleted'); fetchAll();
   };
 
   const publishExam = async () => {
     if (!selectedStudents.length) return toast.error('Select at least one student');
     const token = await refreshIdToken();
-    await fetch(`${API_URL}/api/teacher/exams/${publishDialog.id}/publish`, {
+    await apiFetch(`${API_URL}/api/teacher/exams/${publishDialog.id}/publish`, {
       method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ student_ids: selectedStudents }),
     });

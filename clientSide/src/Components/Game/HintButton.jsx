@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState } from 'react';
 import { Button, Paper, Typography, Box } from '@mui/material';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
@@ -19,7 +20,7 @@ function HintButton({ hint, reward, onHintUsed, questionId, exerciseId }) {
         if (onHintUsed) onHintUsed();
         // Track hint usage
         try {
-          await fetch(`${API_URL}/api/teacher/trackHint`, {
+          await apiFetch(`${API_URL}/api/teacher/trackHint`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

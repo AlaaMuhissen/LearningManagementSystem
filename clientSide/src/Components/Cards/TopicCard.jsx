@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../Login/AuthContext';
@@ -45,12 +46,12 @@ function TopicCard({ title, language, syllabusId, index }) {
 
   useEffect(() => {
     if (!studentId) return;
-    fetch(`${API_URL}/api/syllabus/getLanguageId/${syllabusId}/${language}`)
+    apiFetch(`${API_URL}/api/syllabus/getLanguageId/${syllabusId}/${language}`)
       .then(res => res.json())
       .then(data => {
         const langId = data[0]?.language_id;
         setLanguageId(langId);
-        return fetch(`${API_URL}/api/progress/getTopicStatus/${syllabusId}/${langId}/${title}/${studentId}`);
+        return apiFetch(`${API_URL}/api/progress/getTopicStatus/${syllabusId}/${langId}/${title}/${studentId}`);
       })
       .then(res => res.json())
       .then(data => setCompleted(data?.isTopicCompleted === true))

@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useEffect, useState } from 'react';
 import 'chart.js/auto';
 import { useAuth } from '../../Components/Login/AuthContext';
@@ -15,7 +16,7 @@ export const ShowProgress = () => {
 
   useEffect(() => {
     if (studentId) {
-      fetch(`${API_URL}/api/progress/ifThereIsStatus/${studentId}/${1}`)
+      apiFetch(`${API_URL}/api/progress/ifThereIsStatus/${studentId}/${1}`)
         .then(res => res.json())
         .then(data => {
           setIsThereProgress(data);

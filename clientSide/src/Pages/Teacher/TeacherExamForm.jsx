@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import {
   Box, Typography, TextField, Button, Divider,
@@ -103,10 +104,10 @@ function TeacherExamForm({ onCreated }) {
       try {
         const token = await refreshIdToken();
         const [exRes, stRes] = await Promise.all([
-          fetch(`${API_URL}/api/teacher/exercises/${userData.id}`, {
+          apiFetch(`${API_URL}/api/teacher/exercises/${userData.id}`, {
             headers: { Authorization: `Bearer ${token}` }
           }),
-          fetch(`${API_URL}/api/teacher/students/${userData.id}`, {
+          apiFetch(`${API_URL}/api/teacher/students/${userData.id}`, {
             headers: { Authorization: `Bearer ${token}` }
           }),
         ]);
@@ -146,7 +147,7 @@ function TeacherExamForm({ onCreated }) {
 
     try {
       // Create exam
-      const res = await fetch(`${API_URL}/api/teacher/exams`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/exams`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -166,7 +167,7 @@ function TeacherExamForm({ onCreated }) {
 
       // Publish to students if requested
       if (publishNow && selectedStudentIds.length > 0) {
-        await fetch(`${API_URL}/api/teacher/exams/${exam_id}/publish`, {
+        await apiFetch(`${API_URL}/api/teacher/exams/${exam_id}/publish`, {
           method: 'PUT',
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ student_ids: selectedStudentIds }),

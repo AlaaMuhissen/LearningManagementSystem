@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState, useEffect } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -31,7 +32,7 @@ function EditExerciseInfo({ row, onClose }) {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/api/lessons/getAllLessons`)
+    apiFetch(`${API_URL}/api/lessons/getAllLessons`)
       .then(res => res.json())
       .then(data => setAvailableLessons(data))
       .catch(err => console.error(err));
@@ -39,7 +40,7 @@ function EditExerciseInfo({ row, onClose }) {
 
   const handleSave = async () => {
     const token = await refreshIdToken();
-    fetch(`${API_URL}/api/exercises/updateExercise/${row.id}`, {
+    apiFetch(`${API_URL}/api/exercises/updateExercise/${row.id}`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ description, grade, code, lessonid: selectedLesson }),

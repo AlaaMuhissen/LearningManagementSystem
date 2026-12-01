@@ -1,5 +1,27 @@
 import pool from '../config/db.js';
 import crypto from 'crypto';
+import { awardPoints, hintWasUsed } from '../services/points.js';
+
+// Keep only the ids in `studentIds` that are linked to this teacher.
+async function onlyMyStudents(teacherId, studentIds) {
+  if (!Array.isArray(studentIds) || studentIds.length === 0) return [];
+  const { rows } = await pool.query(
+    `SELECT student_id FROM teacher_student WHERE teacher_id = $1 AND student_id = ANY($2::int[])`,
+    [teacherId, studentIds]
+  );
+  return rows.map((r) => r.student_id);
+}
+
+// True if every exercise id belongs to this teacher.
+async function ownsAllExercises(teacherId, exerciseIds) {
+  if (!Array.isArray(exerciseIds) || exerciseIds.length === 0) return true;
+  const { rows } = await pool.query(
+    `SELECT COUNT(DISTINCT id)::int AS n FROM teacher_exercise
+     WHERE teacher_id = $1 AND id = ANY($2::int[])`,
+    [teacherId, exerciseIds]
+  );
+  return rows[0].n === new Set(exerciseIds.map(String)).size;
+}
 
 // =============================================
 // JOIN CODES
@@ -29,7 +51,8 @@ export const generateJoinCode = async (req, res) => {
 };
 
 export const joinTeacher = async (req, res) => {
-  const { student_id, code } = req.body;
+  const { code } = req.body;
+  const student_id = req.user.id;
   try {
     // Find teacher by code
     const { rows: codeRows } = await pool.query(
@@ -97,7 +120,8 @@ export const getTeacherExercises = async (req, res) => {
 };
 
 export const createTeacherExercise = async (req, res) => {
-  const { teacher_id, question_text, level, language, reward, blocks, hint, deadline, allow_retry } = req.body;
+  const { question_text, level, language, reward, blocks, hint, deadline, allow_retry } = req.body;
+  const teacher_id = req.user.id;
   try {
     const { rows } = await pool.query(
       `INSERT INTO teacher_exercise (teacher_id, question_text, level, language, reward, hint, deadline, allow_retry)
@@ -149,45 +173,59 @@ export const updateTeacherExercise = async (req, res) => {
   }
 };
 
+/**
+ * Grades a student's answer to a teacher exercise.
+ * Returns null if the exercise does not exist, otherwise { is_correct, reward }.
+ */
+export async function evaluateTeacherExercise(exercise_id, student_answer) {
+  const { rows } = await pool.query(
+    `SELECT te.level, te.language, te.reward, te.expected_output, te.test_cases,
+            json_agg(json_build_object('id', teb.id, 'value', teb.value) ORDER BY teb.id)
+              FILTER (WHERE teb.id IS NOT NULL) AS blocks
+     FROM teacher_exercise te
+     LEFT JOIN teacher_exercise_block teb ON te.id = teb.exercise_id
+     WHERE te.id = $1 GROUP BY te.id`,
+    [exercise_id]
+  );
+  if (rows.length === 0) return null;
+  const ex = rows[0];
+  const answer = typeof student_answer === 'string' ? student_answer : '';
+
+  let is_correct = false;
+  if (ex.level <= 2) {
+    // Block order must match the order the teacher entered them in
+    const correctOrder = ex.blocks?.map(b => b.value) || [];
+    let studentOrder = [];
+    try { studentOrder = JSON.parse(answer || '[]'); } catch { studentOrder = []; }
+    is_correct = correctOrder.length > 0 &&
+      Array.isArray(studentOrder) &&
+      JSON.stringify(correctOrder) === JSON.stringify(studentOrder.map(b => b?.value));
+  } else if (ex.level === 3) {
+    const htmlCss = ['html', 'css'].includes(ex.language);
+    if (htmlCss && ex.expected_output) {
+      // Normalize both outputs for comparison (strip whitespace)
+      const normalize = s => s.replace(/\s+/g, '').toLowerCase();
+      is_correct = normalize(answer) === normalize(ex.expected_output);
+    } else if (ex.test_cases) {
+      // Check all test cases appear in student output
+      const cases = Array.isArray(ex.test_cases) ? ex.test_cases : JSON.parse(ex.test_cases);
+      is_correct = cases.every(tc => answer.includes(tc));
+    } else {
+      // No answer key: pass if code is substantial
+      is_correct = answer.trim().length > 30;
+    }
+  }
+
+  return { is_correct, reward: ex.reward };
+}
+
+// Practice check: tells the student if they are right. Gives no points.
 export const checkExerciseAnswer = async (req, res) => {
   const { exercise_id, student_answer } = req.body;
   try {
-    const { rows } = await pool.query(
-      `SELECT te.level, te.language, te.expected_output, te.test_cases,
-              json_agg(json_build_object('id', teb.id, 'value', teb.value) ORDER BY teb.id) 
-                FILTER (WHERE teb.id IS NOT NULL) AS blocks
-       FROM teacher_exercise te
-       LEFT JOIN teacher_exercise_block teb ON te.id = teb.exercise_id
-       WHERE te.id = $1 GROUP BY te.id`,
-      [exercise_id]
-    );
-    if (rows.length === 0) return res.status(404).json({ error: 'Exercise not found' });
-    const ex = rows[0];
-
-    let is_correct = false;
-
-    if (ex.level <= 2) {
-      // Check block order matches
-      const correctOrder = ex.blocks?.map(b => b.value) || [];
-      const studentOrder = JSON.parse(student_answer || '[]');
-      is_correct = JSON.stringify(correctOrder) === JSON.stringify(studentOrder.map(b => b.value));
-    } else if (ex.level === 3) {
-      const htmlCss = ['html', 'css'].includes(ex.language);
-      if (htmlCss && ex.expected_output) {
-        // Normalize both outputs for comparison (strip whitespace)
-        const normalize = s => s.replace(/\s+/g, '').toLowerCase();
-        is_correct = normalize(student_answer) === normalize(ex.expected_output);
-      } else if (ex.test_cases) {
-        // Check all test cases appear in student output
-        const cases = Array.isArray(ex.test_cases) ? ex.test_cases : JSON.parse(ex.test_cases);
-        is_correct = cases.every(tc => student_answer.includes(tc));
-      } else {
-        // No answer key — pass if code is substantial
-        is_correct = student_answer.trim().length > 30;
-      }
-    }
-
-    res.status(200).json({ is_correct });
+    const result = await evaluateTeacherExercise(exercise_id, student_answer);
+    if (!result) return res.status(404).json({ error: 'Exercise not found' });
+    res.status(200).json({ is_correct: result.is_correct });
   } catch (error) {
     console.error('Error checking answer:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -231,8 +269,12 @@ export const getTeacherExams = async (req, res) => {
 };
 
 export const createTeacherExam = async (req, res) => {
-  const { teacher_id, title, description, time_limit, exercise_ids, deadline, allow_retry } = req.body;
+  const { title, description, time_limit, exercise_ids, deadline, allow_retry } = req.body;
+  const teacher_id = req.user.id;
   try {
+    if (!(await ownsAllExercises(teacher_id, exercise_ids))) {
+      return res.status(403).json({ error: 'You can only add your own exercises to an exam' });
+    }
     const { rows } = await pool.query(
       `INSERT INTO teacher_exam (teacher_id, title, description, time_limit, deadline, allow_retry)
        VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
@@ -257,8 +299,8 @@ export const createTeacherExam = async (req, res) => {
 
 export const publishExamToStudents = async (req, res) => {
   const { exam_id } = req.params;
-  const { student_ids } = req.body;
   try {
+    const student_ids = await onlyMyStudents(req.user.id, req.body.student_ids);
     for (const student_id of student_ids) {
       await pool.query(
         `INSERT INTO exam_assignment (exam_id, student_id, published)
@@ -281,6 +323,9 @@ export const updateTeacherExam = async (req, res) => {
   const { exam_id } = req.params;
   const { title, description, time_limit, deadline, allow_retry, exercise_ids } = req.body;
   try {
+    if (!(await ownsAllExercises(req.user.id, exercise_ids))) {
+      return res.status(403).json({ error: 'You can only add your own exercises to an exam' });
+    }
     await pool.query(
       `UPDATE teacher_exam SET title=$1, description=$2, time_limit=$3, deadline=$4, allow_retry=$5 WHERE id=$6`,
       [title, description, time_limit, deadline || null, allow_retry, exam_id]
@@ -342,6 +387,19 @@ export const getStudentExams = async (req, res) => {
 export const getExamExercises = async (req, res) => {
   const { exam_id } = req.params;
   try {
+    // Allowed: the teacher who owns the exam, an admin, or a student it was published to
+    const { rows: access } = await pool.query(
+      `SELECT
+         EXISTS (SELECT 1 FROM teacher_exam WHERE id = $1 AND teacher_id = $2) AS is_owner,
+         EXISTS (SELECT 1 FROM exam_assignment WHERE exam_id = $1 AND student_id = $2 AND published = true) AS is_assigned`,
+      [exam_id, req.user.id]
+    );
+    const { is_owner, is_assigned } = access[0];
+    const canSeeAnswers = is_owner || req.user.role === 'admin';
+    if (!canSeeAnswers && !is_assigned) {
+      return res.status(403).json({ error: 'This exam was not assigned to you' });
+    }
+
     const { rows } = await pool.query(
       `SELECT te.*, 
               json_agg(json_build_object('id', teb.id, 'value', teb.value) ORDER BY teb.id)
@@ -355,38 +413,76 @@ export const getExamExercises = async (req, res) => {
        ORDER BY tee.order_num`,
       [exam_id]
     );
-    res.status(200).json(rows);
+    // Students must not receive the answer key
+    const result = canSeeAnswers
+      ? rows
+      : rows.map(({ expected_output, test_cases, example_solution, ...rest }) => rest);
+    res.status(200).json(result);
   } catch (error) {
     console.error('Error fetching exam exercises:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
+// The route has already checked that assignment_id belongs to the logged-in student.
+// The server grades the answer; any is_correct sent by the client is ignored.
 export const submitExamAnswer = async (req, res) => {
-  const { assignment_id, exercise_id, answer, is_correct } = req.body;
+  const { assignment_id, exercise_id, answer, skipped } = req.body;
   try {
+    const { rows: inExam } = await pool.query(
+      `SELECT 1 FROM exam_assignment ea
+       JOIN teacher_exam_exercise tee ON tee.exam_id = ea.exam_id
+       WHERE ea.id = $1 AND tee.exercise_id = $2`,
+      [assignment_id, exercise_id]
+    );
+    if (inExam.length === 0) {
+      return res.status(400).json({ error: 'This exercise is not part of your exam' });
+    }
+
+    const graded = await evaluateTeacherExercise(exercise_id, answer);
+    if (!graded) return res.status(404).json({ error: 'Exercise not found' });
+    const is_correct = skipped ? false : graded.is_correct;
+
     await pool.query(
       `INSERT INTO exam_student_answer (assignment_id, exercise_id, answer, is_correct)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT DO NOTHING`,
       [assignment_id, exercise_id, answer, is_correct]
     );
-    res.status(200).json({ message: 'Answer submitted' });
+
+    let points = { awarded: 0, total: undefined };
+    if (is_correct) {
+      points = await awardPoints({
+        userId: req.user.id,
+        sourceType: 'teacher_exercise',
+        sourceId: Number(exercise_id),
+        basePoints: graded.reward || 5,
+        hintUsed: await hintWasUsed(req.user.id, { exerciseId: Number(exercise_id) }),
+      });
+    }
+
+    res.status(200).json({ message: 'Answer submitted', is_correct, ...points });
   } catch (error) {
     console.error('Error submitting answer:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
+// Score = number of correct answers the server recorded. The client does not send it.
 export const completeExam = async (req, res) => {
   const { assignment_id } = req.params;
-  const { score } = req.body;
   try {
+    const { rows } = await pool.query(
+      `SELECT COUNT(*)::int AS score FROM exam_student_answer
+       WHERE assignment_id = $1 AND is_correct = true`,
+      [assignment_id]
+    );
+    const score = rows[0].score;
     await pool.query(
       `UPDATE exam_assignment SET score=$1, completed_at=NOW() WHERE id=$2`,
       [score, assignment_id]
     );
-    res.status(200).json({ message: 'Exam completed' });
+    res.status(200).json({ message: 'Exam completed', score });
   } catch (error) {
     console.error('Error completing exam:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -414,8 +510,8 @@ export const getAssignment = async (req, res) => {
 
 export const publishExerciseToStudents = async (req, res) => {
   const { exercise_id } = req.params;
-  const { student_ids } = req.body;
   try {
+    const student_ids = await onlyMyStudents(req.user.id, req.body.student_ids);
     for (const student_id of student_ids) {
       await pool.query(
         `INSERT INTO exercise_assignment (exercise_id, student_id)
@@ -526,7 +622,8 @@ export const getExamSubmissions = async (req, res) => {
 // =============================================
 
 export const trackHintUsage = async (req, res) => {
-  const { student_id, question_id, exercise_id } = req.body;
+  const { question_id, exercise_id } = req.body;
+  const student_id = req.user.id;
   try {
     await pool.query(
       `INSERT INTO hint_usage (student_id, question_id, exercise_id)
@@ -575,10 +672,11 @@ export const incrementRetryCount = async (req, res) => {
   const { assignment_id, type } = req.body; // type: 'exercise' or 'exam'
   try {
     const table = type === 'exam' ? 'exam_assignment' : 'exercise_assignment';
-    await pool.query(
-      `UPDATE ${table} SET attempt_count = attempt_count + 1 WHERE id = $1`,
-      [assignment_id]
+    const { rowCount } = await pool.query(
+      `UPDATE ${table} SET attempt_count = attempt_count + 1 WHERE id = $1 AND student_id = $2`,
+      [assignment_id, req.user.id]
     );
+    if (rowCount === 0) return res.status(404).json({ error: 'Assignment not found' });
     res.status(200).json({ message: 'Retry count updated' });
   } catch (error) {
     console.error('Error incrementing retry:', error);

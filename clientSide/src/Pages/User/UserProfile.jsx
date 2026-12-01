@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { Typography, Box, CircularProgress, TextField, IconButton } from '@mui/material';
 import { useAuth } from '../../Components/Login/AuthContext';
@@ -178,7 +179,7 @@ function UserProfile() {
       return;
     }
     setAvatarChoice(getStoredAvatar(userId));
-    fetch(`${API_URL}/api/user/fetchUserProfile/${userId}`)
+    apiFetch(`${API_URL}/api/user/fetchUserProfile/${userId}`)
       .then(response => response.json())
       .then(data => {
         setUserProfile(data);
@@ -227,7 +228,7 @@ function UserProfile() {
     setSaving(true);
     try {
       const token = await auth.currentUser?.getIdToken(true);
-      const res = await fetch(`${API_URL}/api/students/updateStudentDetails/${userId}`, {
+      const res = await apiFetch(`${API_URL}/api/user/updateStudentDetails/${userId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -303,7 +304,7 @@ function UserProfile() {
 
       // Firebase's email has changed — now sync the DB record to match.
       const token = await auth.currentUser.getIdToken(true);
-      const res = await fetch(`${API_URL}/api/students/updateStudentDetails/${userId}`, {
+      const res = await apiFetch(`${API_URL}/api/user/updateStudentDetails/${userId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

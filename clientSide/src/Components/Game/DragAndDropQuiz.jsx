@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -24,7 +25,7 @@ export default function DragAndDropQuiz({
   reward, hint, onHintUsed, questionId
 }) {
   const correctCalledRef = useRef(false);
-  const { points, updatePoints } = usePoints();
+  const { claimQuestionReward } = usePoints();
   const navigate = useNavigate();
   const [userAnswer, setUserAnswer] = useState([]);
   const { userData } = useAuth();
@@ -42,7 +43,7 @@ export default function DragAndDropQuiz({
 
   const checkIfAlreadyCompleted = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${lanId}/${topic}/${level}/${userId}`);
+      const res = await apiFetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${lanId}/${topic}/${level}/${userId}`);
       const data = await res.json();
       return data.isTopicCompleted === true;
     } catch { return false; }
@@ -50,7 +51,7 @@ export default function DragAndDropQuiz({
 
   const saveProgress = async () => {
     try {
-      await fetch(`${API_URL}/api/progress/updateProgress`, {
+      await apiFetch(`${API_URL}/api/progress/updateProgress`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -144,9 +145,13 @@ export default function DragAndDropQuiz({
       setShowPhone(true);
       setUserAnswer([]);
 
+      // The server checks the placed blocks and gives this question's points once
+      await claimQuestionReward({
+        question_id: questionId,
+        answer_ids: capturedAnswer.map(b => b.id),
+      });
       const alreadyDone = await checkIfAlreadyCompleted();
       if (!alreadyDone) {
-        updatePoints(points + reward);
         await saveProgress();
       }
       // No auto-navigate — user closes Phone with X button

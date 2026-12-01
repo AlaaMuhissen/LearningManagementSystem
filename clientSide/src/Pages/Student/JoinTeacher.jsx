@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState } from 'react';
 import { Box, Paper, Typography, TextField, Button, CircularProgress } from '@mui/material';
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
@@ -16,7 +17,7 @@ function JoinTeacher() {
     if (!code.trim()) return toast.error('Enter a join code');
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/teacher/join`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ student_id: userData.id, code: code.toUpperCase() }),

@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import ChallengeCard from '../../Components/Cards/ChallengeCard.jsx';
@@ -18,7 +19,7 @@ function ChallengePage() {
   const displayTopic = topic?.split('_').join(' ');
 
   useEffect(() => {
-    fetch(`${API_URL}/api/QA/getAllQuestionAndAnswer/${syllabusId}/${language}/${topic}`)
+    apiFetch(`${API_URL}/api/QA/getAllQuestionAndAnswer/${syllabusId}/${language}/${topic}`)
       .then(res => res.json())
       .then(data => setQuestions(data))
       .catch(error => console.error('Error during fetching topics:', error));

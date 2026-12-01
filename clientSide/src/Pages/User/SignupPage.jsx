@@ -3,6 +3,7 @@ import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../config/firebase';
 import { useNavigate, Link } from 'react-router-dom';
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import LoginWithGmail from '../../Components/Login/LoginWithGmail';
 import LoginWithFacebook from '../../Components/Login/LoginWithFacebook';
 import BoyAvatar from '/boy.png';
@@ -72,7 +73,7 @@ function SignUpPage() {
       // Create Firebase user
       await createUserWithEmailAndPassword(auth, form.email, form.password);
       // Create user in DB
-      const res = await fetch(`${API_URL}/api/students/addNewStudent`, {
+      const res = await apiFetch(`${API_URL}/api/user/addNewStudent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

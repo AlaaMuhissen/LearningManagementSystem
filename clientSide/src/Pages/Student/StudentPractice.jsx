@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import {
   Box, Typography, TextField, Button, Select, MenuItem,
@@ -143,7 +144,7 @@ export default function StudentPractice() {
   const handleGenerate = async () => {
     setGenerating(true);
     try {
-      const res = await fetch(`${API_URL}/api/ai/generate-exercise`, {
+      const res = await apiFetch(`${API_URL}/api/ai/generate-exercise`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language, level, topic: topic.trim() || undefined }),

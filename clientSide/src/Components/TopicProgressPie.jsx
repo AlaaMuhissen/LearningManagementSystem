@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
@@ -23,7 +24,7 @@ const TopicProgressPie = ({ syllabus_id, language_id, languageName }) => {
   const fetchTopicProgressData = async () => {
     try {
       if (studentId) {
-        const response = await fetch(`${API_URL}/api/progress/getTopicProgress/${studentId}/${syllabus_id}/${language_id}`);
+        const response = await apiFetch(`${API_URL}/api/progress/getTopicProgress/${studentId}/${syllabus_id}/${language_id}`);
         const data = await response.json();
         setTopicProgressData(data);
       }
@@ -35,7 +36,7 @@ const TopicProgressPie = ({ syllabus_id, language_id, languageName }) => {
   const fetchTopicsData = async () => {
     try {
       if (studentId) {
-        const response = await fetch(`${API_URL}/api/topics/getTopicsBasedOnSyllabusId/${syllabus_id}`);
+        const response = await apiFetch(`${API_URL}/api/topics/getTopicsBasedOnSyllabusId/${syllabus_id}`);
         const data = await response.json();
         // Filter by language_id
         setTopicData(data.filter(t => t.language_id === language_id));

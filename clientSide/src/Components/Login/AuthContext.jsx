@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { createContext, useContext, useState, useEffect } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../config/firebase';
@@ -35,7 +36,7 @@ export const AuthProvider = ({ children }) => {
   const fetchUserData = async (email, token, attempt = 0) => {
     try {
       const encodedEmail = encodeURIComponent(email);
-      const response = await fetch(`${API_URL}/api/students/getStudent/${encodedEmail}`, {
+      const response = await apiFetch(`${API_URL}/api/user/getStudent/${encodedEmail}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
 

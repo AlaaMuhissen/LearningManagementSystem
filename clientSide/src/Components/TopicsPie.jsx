@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { useState, useEffect } from 'react';
 import 'react-circular-progressbar/dist/styles.css';
 import { useAuth } from '../Components/Login/AuthContext';
@@ -13,7 +14,7 @@ const TopicsPie = ({ syllabus_id, language_id, languageName }) => {
   const fetchTopicProgressData = async () => {
     try {
       if (studentId) {
-        const response = await fetch(`${API_URL}/api/progress/getTopicProgress/${studentId}/${syllabus_id}/${language_id}`);
+        const response = await apiFetch(`${API_URL}/api/progress/getTopicProgress/${studentId}/${syllabus_id}/${language_id}`);
         const data = await response.json();
         setTopicProgressData(data);
       }
@@ -25,7 +26,7 @@ const TopicsPie = ({ syllabus_id, language_id, languageName }) => {
   const fetchTopicsData = async () => {
     try {
       if (studentId) {
-        const response = await fetch(`${API_URL}/api/topics/getTopicsBasedOnSyllabusId/${syllabus_id}`);
+        const response = await apiFetch(`${API_URL}/api/topics/getTopicsBasedOnSyllabusId/${syllabus_id}`);
         const data = await response.json();
         // Only show topics for this language
         setTopicData(data.filter(t => t.language_id === language_id));

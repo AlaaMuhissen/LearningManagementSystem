@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState, useEffect, useRef } from 'react';
 import { Box, Typography, CircularProgress, LinearProgress, Button, Paper, Chip } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -18,7 +19,7 @@ function ExamPage() {
   const { exam_id } = useParams();
   const navigate = useNavigate();
   const { userData } = useAuth();
-  const { points, updatePoints } = usePoints();
+  const { setTotalFromServer } = usePoints();
   const [exercises, setExercises] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -37,7 +38,7 @@ function ExamPage() {
     const fetchExam = async () => {
       try {
         // Get exam details for time limit
-        const examRes = await fetch(`${API_URL}/api/teacher/studentExams/${userData.id}`);
+        const examRes = await apiFetch(`${API_URL}/api/teacher/studentExams/${userData.id}`);
         const exams = await examRes.json();
         const exam = exams.find(e => e.id === parseInt(exam_id));
 
@@ -46,12 +47,12 @@ function ExamPage() {
         }
 
         // Get assignment id
-        const assignRes = await fetch(`${API_URL}/api/teacher/getAssignment/${exam_id}/${userData.id}`);
+        const assignRes = await apiFetch(`${API_URL}/api/teacher/getAssignment/${exam_id}/${userData.id}`);
         const assignData = await assignRes.json();
         setAssignmentId(assignData.id);
 
         // Get exercises
-        const exRes = await fetch(`${API_URL}/api/teacher/examExercises/${exam_id}`);
+        const exRes = await apiFetch(`${API_URL}/api/teacher/examExercises/${exam_id}`);
         const exData = await exRes.json();
         setExercises(Array.isArray(exData) ? exData : []);
         if (exData[0]?.level === 3) setFreeCode('');
@@ -83,7 +84,7 @@ function ExamPage() {
 
   const checkAnswer = async (answerValue) => {
     try {
-      const res = await fetch(`${API_URL}/api/teacher/exercises/check`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/exercises/check`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ exercise_id: currentExercise.id, student_answer: answerValue }),
@@ -95,8 +96,31 @@ function ExamPage() {
     }
   };
 
+  // In an assigned exam the server grades, saves and rewards in one call.
+  // Without an assignment (teacher preview) we only ask the server to check.
+  const gradeAnswer = async (answerValue, skipped) => {
+    if (!assignmentId) return skipped ? false : checkAnswer(answerValue);
+    try {
+      const res = await apiFetch(`${API_URL}/api/teacher/submitAnswer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignment_id: assignmentId,
+          exercise_id: currentExercise.id,
+          answer: answerValue,
+          skipped,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setTotalFromServer(data.total);
+      return data.is_correct === true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleCorrectAnswer = async (answerValue, skipCheck = false) => {
-    const isCorrect = skipCheck ? false : await checkAnswer(answerValue);
+    const isCorrect = await gradeAnswer(answerValue, skipCheck);
     const newAnswer = {
       exercise_id: currentExercise.id,
       answer: answerValue,
@@ -106,7 +130,6 @@ function ExamPage() {
     setAnswers(newAnswers);
 
     if (isCorrect) {
-      updatePoints(points + (currentExercise.reward || 5));
       toast.success('Correct! 🎉');
       // Show phone preview for HTML/CSS
       if (['html', 'css'].includes(currentExercise?.language?.toLowerCase())) {
@@ -116,15 +139,6 @@ function ExamPage() {
       }
     } else {
       toast.error('Not quite right');
-    }
-
-    // Save answer
-    if (assignmentId) {
-      await fetch(`${API_URL}/api/teacher/submitAnswer`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assignment_id: assignmentId, ...newAnswer }),
-      });
     }
 
     setTimeout(() => {
@@ -144,13 +158,16 @@ function ExamPage() {
 
   const handleFinishExam = async (finalAnswers = answers) => {
     clearTimeout(timerRef.current);
-    const score = finalAnswers.filter(a => a.is_correct).length;
+    let score = finalAnswers.filter(a => a.is_correct).length;
     if (assignmentId) {
-      await fetch(`${API_URL}/api/teacher/completeExam/${assignmentId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ score }),
-      });
+      // The server counts the correct answers it recorded; that is the real score
+      try {
+        const res = await apiFetch(`${API_URL}/api/teacher/completeExam/${assignmentId}`, { method: 'PUT' });
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.score === 'number') score = data.score;
+      } catch (error) {
+        console.error('Error completing exam:', error);
+      }
     }
     navigate(`/examResult/${exam_id}/${score}/${exercises.length}`);
   };

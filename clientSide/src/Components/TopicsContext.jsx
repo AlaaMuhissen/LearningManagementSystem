@@ -1,4 +1,5 @@
 import API_URL from '../config/api.js';
+import apiFetch from '../config/apiFetch.js';
 import { createContext, useContext, useState, useEffect } from 'react';
 
 const TopicsContext = createContext();
@@ -13,7 +14,7 @@ export const TopicsProvider = ({ children }) => {
     if (syllabusId && language) {
       const encodedSyllabusId = encodeURIComponent(syllabusId);
       const encodedLanguage = encodeURIComponent(language);
-      fetch(`${API_URL}/api/topics/getTopicsAndLevelsBasedOnLanguage/${encodedSyllabusId}/${encodedLanguage}`)
+      apiFetch(`${API_URL}/api/topics/getTopicsAndLevelsBasedOnLanguage/${encodedSyllabusId}/${encodedLanguage}`)
         .then(res => res.json())
         .then(data => {
           setTopics(data);

@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DragAndDropQuiz from '../../Components/Game/DragAndDropQuiz.jsx';
@@ -23,12 +24,12 @@ function HTMLPage() {
   const { setActiveExercise, clearActiveExercise } = useActiveExercise();
 
   useEffect(() => {
-    fetch(`${API_URL}/api/syllabus/getLanguageId/${syllabusId}/${language}`)
+    apiFetch(`${API_URL}/api/syllabus/getLanguageId/${syllabusId}/${language}`)
       .then(res => res.json())
       .then(data => setLanguageId(data[0].language_id))
       .catch(error => console.error('Error fetching language id:', error));
 
-    fetch(`${API_URL}/api/QA/getAllQuestionAndAnswer/${syllabusId}/${language}/${topic}`)
+    apiFetch(`${API_URL}/api/QA/getAllQuestionAndAnswer/${syllabusId}/${language}/${topic}`)
       .then(res => res.json())
       .then(data => setQuestions(data))
       .catch(error => console.error('Error fetching questions:', error));

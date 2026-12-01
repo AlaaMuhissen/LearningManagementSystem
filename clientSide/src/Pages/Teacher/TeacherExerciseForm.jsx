@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState } from 'react';
 import {
   Box, Typography, TextField, Button, Divider,
@@ -136,7 +137,7 @@ function TeacherExerciseForm({ onCreated }) {
   const handleGenerateAI = async () => {
     setAiLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/ai/generate-exercise`, {
+      const res = await apiFetch(`${API_URL}/api/ai/generate-exercise`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language, level, topic: aiTopic.trim() || undefined }),
@@ -185,7 +186,7 @@ function TeacherExerciseForm({ onCreated }) {
     };
 
     try {
-      const res = await fetch(`${API_URL}/api/teacher/exercises`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/exercises`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,

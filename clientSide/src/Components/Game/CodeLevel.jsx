@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import  { useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +20,8 @@ export default function CodeLevel({
   allQuestionNum,
   reward,
   hint,
-  onHintUsed
+  onHintUsed,
+  questionId
 }) {
   const [code, setCode] = useState('<!-- Write your HTML here -->\n');
   const [preview, setPreview] = useState('');
@@ -27,7 +29,7 @@ export default function CodeLevel({
   const [isCorrect, setIsCorrect] = useState(false);
   const navigate = useNavigate();
   const { userData } = useAuth();
-  const { points, updatePoints } = usePoints();
+  const { claimQuestionReward } = usePoints();
   const userId = userData?.id;
 
   const runCode = () => {
@@ -37,7 +39,7 @@ export default function CodeLevel({
 
   // const checkIfAlreadyCompleted = async () => {
   //   try {
-  //     const res = await fetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${lanId}/${topic}/${level}/${userId}`);
+  //     const res = await apiFetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${lanId}/${topic}/${level}/${userId}`);
   //     const data = await res.json();
   //     return data.isTopicCompleted === true;
   //   } catch { return false; }
@@ -45,7 +47,7 @@ export default function CodeLevel({
 
   const saveProgress = async () => {
     try {
-      await fetch(`${API_URL}/api/progress/updateProgress`, {
+      await apiFetch(`${API_URL}/api/progress/updateProgress`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -79,7 +81,8 @@ export default function CodeLevel({
 
     setIsCorrect(true);
     toast.success('Great job! Moving to next challenge...');
-    updatePoints(points + reward);
+    // The server checks the code and gives this question's points once
+    await claimQuestionReward({ question_id: questionId, code });
     await saveProgress();
 
     setTimeout(() => {
@@ -99,7 +102,7 @@ export default function CodeLevel({
       <div className="flex flex-col gap-4 flex-1">
         <div className="bg-[#1e3a5f] rounded-lg p-4">
           <p className="font-bold text-base md:text-lg">{question}</p>
-          <HintButton hint={hint} reward={reward} onHintUsed={onHintUsed} />
+          <HintButton hint={hint} reward={reward} onHintUsed={onHintUsed} questionId={questionId} />
         </div>
 
         <div className="rounded-lg overflow-hidden border border-[#2d4a6e]">

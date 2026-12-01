@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../Login/AuthContext';
@@ -28,13 +29,13 @@ function LevelCard({ syllabusId, language, topic, levelNumber, levelConfig }) {
   const fetchLevelsProgressData = async () => {
     try {
       if (!studentId || !topicData) return;
-      const res = await fetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${topicData.language_id}/${topicData.topic_name}/${levelNumber}/${studentId}`);
+      const res = await apiFetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${topicData.language_id}/${topicData.topic_name}/${levelNumber}/${studentId}`);
       const data = await res.json();
       setLevelStatus(data.isTopicCompleted);
       setCurrQuestion(data.currQuestion ?? 0);
 
       if (levelNumber > 1) {
-        const prevRes = await fetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${topicData.language_id}/${topicData.topic_name}/${levelNumber - 1}/${studentId}`);
+        const prevRes = await apiFetch(`${API_URL}/api/progress/getLevelStatus/${syllabusId}/${topicData.language_id}/${topicData.topic_name}/${levelNumber - 1}/${studentId}`);
         const prevData = await prevRes.json();
         setPrevLevelCompleted(prevData.isTopicCompleted);
       }
@@ -44,7 +45,7 @@ function LevelCard({ syllabusId, language, topic, levelNumber, levelConfig }) {
   const fetchQuestionNum = async () => {
     try {
       if (!studentId || !topicData) return;
-      const res = await fetch(`${API_URL}/api/progress/getQuestionNum/${syllabusId}/${topicData?.language_id}/${topicData?.id}/${levelNumber}`);
+      const res = await apiFetch(`${API_URL}/api/progress/getQuestionNum/${syllabusId}/${topicData?.language_id}/${topicData?.id}/${levelNumber}`);
       const data = await res.json();
       setTotalQuestion(data.questionsNum);
     } catch (err) { console.error(err); }

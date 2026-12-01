@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { auth } from '../../config/firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
@@ -39,7 +40,7 @@ export default function LoginWithGmail() {
       const idToken = await user.getIdToken();
 
       // Check if user exists in DB
-      const res = await fetch(`${API_URL}/api/students/getStudent/${encodeURIComponent(user.email)}`, {
+      const res = await apiFetch(`${API_URL}/api/user/getStudent/${encodeURIComponent(user.email)}`, {
         headers: { Authorization: `Bearer ${idToken}` },
       });
       const data = res.ok ? await safeJson(res) : null;
@@ -64,7 +65,7 @@ export default function LoginWithGmail() {
       }
 
       // New user — create them, and actually confirm it worked before navigating
-      const createRes = await fetch(`${API_URL}/api/students/addNewStudent`, {
+      const createRes = await apiFetch(`${API_URL}/api/user/addNewStudent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

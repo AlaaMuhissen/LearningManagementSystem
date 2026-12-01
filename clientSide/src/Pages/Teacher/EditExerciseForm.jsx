@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import apiFetch from '../../config/apiFetch.js';
 import { useState } from 'react';
 import {
   Box, Typography, TextField, Button, IconButton, CircularProgress
@@ -77,7 +78,7 @@ function EditExerciseForm({ exercise, onSaved, onClose }) {
     setLoading(true);
     const token = await refreshIdToken();
     try {
-      const res = await fetch(`${API_URL}/api/teacher/exercises/${exercise.id}`, {
+      const res = await apiFetch(`${API_URL}/api/teacher/exercises/${exercise.id}`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
