@@ -9,11 +9,13 @@ const QUESTIONS = {
   2: { id: 2, reward: 10, level: 2 },
   3: { id: 3, reward: 10, level: 3 },
   4: { id: 4, reward: 10, level: 3 },
+  5: { id: 5, reward: 10, level: 3 },
 };
 const ANSWERS = {
   2: [{ id: 21, value: '<h1>' }, { id: 22, value: 'Hello' }],
   3: [{ id: 31, value: '<h1>Hello</h1>' }, { id: 32, value: "<p class='intro'>" }],
   4: [],
+  5: [{ id: 51, value: 'new Set( || .filter(' }, { id: 52, value: '||' }],
 };
 let awarded;
 let total;
@@ -90,6 +92,24 @@ test('level 3 questions without answer snippets fall back to the length rule', a
   assert.equal(ok.status, 200);
 });
 
+test('a level 3 answer row can list alternatives', async () => {
+  // Row 51: either "new Set(" or ".filter(". Row 52: a literal "||" (no spaces, so not a separator).
+  const withSet = await complete({ question_id: 5, code: 'const u = [...new Set(arr)]; const x = a || b;' });
+  assert.equal(withSet.status, 200);
+
+  await complete({ question_id: 4, code: 'reset' }); // unrelated, keeps awards independent
+  const withFilter = await request(app)
+    .post('/api/progress/completeQuestion').set(auth('student2'))
+    .send({ question_id: 5, code: 'arr.filter((v, i) => arr.indexOf(v) === i) || []' });
+  assert.equal(withFilter.status, 200);
+
+  const neither = await complete({ question_id: 5, code: 'for (const v of arr) { if (!out.includes(v) || x) out.push(v); }' });
+  assert.equal(neither.status, 400);
+
+  const noOr = await complete({ question_id: 5, code: 'const unique = [...new Set(numbers)]; console.log(unique);' });
+  assert.equal(noOr.status, 400);
+});
+
 test('using the hint gives 70% of the reward', async () => {
   hintsUsedOn.add(1);
   const res = await complete({ question_id: 1 });
@@ -104,4 +124,18 @@ test('unknown questions and missing ids are rejected', async () => {
 test('completing a question needs a login', async () => {
   const res = await request(app).post('/api/progress/completeQuestion').send({ question_id: 1 });
   assert.equal(res.status, 401);
+});
+
+test('the question list sends level 1 and 2 blocks but never level 3 answers', async () => {
+  db.on('SELECT id FROM topics', () => ({ rows: [{ id: 1 }] }));
+  db.on('FROM question q LEFT JOIN answer a', () => ({
+    rows: [
+      { question_id: 2, question_text: 'q2', reward: 10, level: 2, hint: null, answer_id: 21, answer_value: '<h1>' },
+      { question_id: 3, question_text: 'q3', reward: 10, level: 3, hint: null, answer_id: 31, answer_value: '<h1>Hello</h1>' },
+    ],
+  }));
+  const res = await request(app).get('/api/QA/getAllQuestionAndAnswer/1/html/Headings');
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body['2'][0].answer_values, [{ id: 21, value: '<h1>' }]);
+  assert.deepEqual(res.body['3'][0].answer_values, []);
 });

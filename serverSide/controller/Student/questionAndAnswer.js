@@ -5,12 +5,6 @@ export const getAllQuestionAndAnswer = async (req, res) => {
 
 
   try {
-    // Debug: check what topics exist
-    const { rows: allTopics } = await pool.query(
-      `SELECT id, topic_name, "lanName", language_id FROM topics WHERE syllabus_id = $1`,
-      [syllabusId]
-    );
-
     // Find topic — try exact match first, then case-insensitive
     const { rows: topicRows } = await pool.query(
       `SELECT id FROM topics 
@@ -37,29 +31,22 @@ export const getAllQuestionAndAnswer = async (req, res) => {
     `, [syllabusId, languageName, topicRows[0].id]);
  
 
-    // If still empty — try without lanName filter (to debug)
-    if (results.length === 0) {
-      const { rows: debugRows } = await pool.query(
-        `SELECT q.id, q."lanName", q.level, q.question_text FROM question q WHERE q.topic_id = $1`,
-        [topicRows[0].id]
-      );
-    
-    }
-
     const questionsByLevel = {};
     results.forEach((row) => {
       const { question_id, question_text, reward, level, hint, answer_id, answer_value } = row;
       if (!questionsByLevel[level]) questionsByLevel[level] = [];
       const existing = questionsByLevel[level].find(q => q.question_id === question_id);
+      // Level 3 answers are the server's answer key (see rewards.js), never sent to the browser.
+      const sendAnswer = answer_id && Number(level) < 3;
       if (existing) {
-        if (answer_id) existing.answer_values.push({ id: answer_id, value: answer_value });
+        if (sendAnswer) existing.answer_values.push({ id: answer_id, value: answer_value });
       } else {
         questionsByLevel[level].push({
           question_id,
           question_text,
           reward,
           hint,
-          answer_values: answer_id ? [{ id: answer_id, value: answer_value }] : []
+          answer_values: sendAnswer ? [{ id: answer_id, value: answer_value }] : []
         });
       }
     });

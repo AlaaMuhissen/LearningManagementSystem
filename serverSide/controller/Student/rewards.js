@@ -3,6 +3,8 @@ import { awardPoints, hintWasUsed } from '../../services/points.js';
 
 // Lowercase, unify quote styles and drop all whitespace, so formatting
 // differences ("<h1>" vs "< h1 >", 'a' vs "a") don't fail a correct answer.
+export const ALTERNATIVE_SEPARATOR = ' || ';
+
 export const normalizeCode = (s) =>
   String(s).toLowerCase().replace(/['`]/g, '"').replace(/\s+/g, '');
 
@@ -11,6 +13,8 @@ export const normalizeCode = (s) =>
  *  - Level 1 (guided drag and drop): the UI only accepts the right blocks, so finishing counts.
  *  - Level 2 (build before run): the placed block ids must be exactly the question's answer ids.
  *  - Level 3 (free code): the code must contain every answer snippet stored for the question.
+ *    One answer row can list alternatives separated by " || " (spaces around the bars):
+ *    "new Set( || .filter(" passes if the code contains either one.
  *    Questions with no stored answer snippets fall back to "code is substantial" (> 30 chars).
  */
 async function isAnswerAccepted(question, { answer_ids, code }) {
@@ -31,10 +35,12 @@ async function isAnswerAccepted(question, { answer_ids, code }) {
   }
 
   if (typeof code !== 'string') return false;
-  const snippets = rows.map((r) => normalizeCode(r.value ?? '')).filter(Boolean);
-  if (snippets.length === 0) return code.replace(/\s/g, '').length > 30;
+  const requirements = rows
+    .map((r) => String(r.value ?? '').split(ALTERNATIVE_SEPARATOR).map(normalizeCode).filter(Boolean))
+    .filter((options) => options.length > 0);
+  if (requirements.length === 0) return code.replace(/\s/g, '').length > 30;
   const written = normalizeCode(code);
-  return snippets.every((snippet) => written.includes(snippet));
+  return requirements.every((options) => options.some((snippet) => written.includes(snippet)));
 }
 
 // POST /api/progress/completeQuestion
