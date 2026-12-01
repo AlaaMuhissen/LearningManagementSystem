@@ -131,7 +131,6 @@ export default function TeacherStats() {
 
   // Derived stats
   const completedExSubs = exSubs.filter(s => s.completed).length;
-  //const completedExamSubs = examSubs.filter(s => s.completed_at).length;
   const totalHints = hints.reduce((a, h) => a + (h.total_hint_uses || 0), 0);
   const avgExamScore = examSubs.filter(s => s.score != null).length > 0
     ? Math.round(examSubs.filter(s => s.score != null).reduce((a, s) => a + (s.score / s.total_exercises) * 100, 0) / examSubs.filter(s => s.score != null).length)

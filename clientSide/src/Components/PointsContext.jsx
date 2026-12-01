@@ -37,10 +37,11 @@ export const PointsProvider = ({ children }) => {
 
   /**
    * @param {{ question_id: number, answer_ids?: number[], code?: string }} payload
-   * @returns {Promise<{ awarded: number, total: number } | null>}
+   * @returns {Promise<{ ok: boolean, status: number, awarded?: number, total?: number, error?: string }>}
+   *   status 400 means the server checked the answer and it was not correct.
    */
   const claimQuestionReward = useCallback(async (payload) => {
-    if (!userId || !payload?.question_id) return null;
+    if (!userId || !payload?.question_id) return { ok: false, status: 0 };
     try {
       const response = await apiFetch(`${API_URL}/api/progress/completeQuestion`, {
         method: 'POST',
@@ -49,15 +50,14 @@ export const PointsProvider = ({ children }) => {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        console.error('Reward not given:', data.error || response.status);
-        return null;
+        return { ok: false, status: response.status, error: data.error };
       }
       setTotalFromServer(data.total);
-      return data;
+      return { ok: true, status: response.status, ...data };
     } catch (error) {
       console.error('Error claiming reward:', error);
       fetchPoints();
-      return null;
+      return { ok: false, status: 0 };
     }
   }, [userId, fetchPoints, setTotalFromServer]);
 

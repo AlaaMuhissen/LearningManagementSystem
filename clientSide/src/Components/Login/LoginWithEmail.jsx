@@ -25,11 +25,6 @@ export default function LoginWithEmail() {
     return 'student';
   };
 
-  // const refreshIdToken = async () => {
-  //   const user = auth.currentUser;
-  //   if (user) return await user.getIdToken(true);
-  // };
-
   const signIn = async (e) => {
     e.preventDefault();
     setError('');

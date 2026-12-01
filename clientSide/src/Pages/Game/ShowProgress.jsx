@@ -1,7 +1,6 @@
 import API_URL from '../../config/api.js';
 import apiFetch from '../../config/apiFetch.js';
 import { useEffect, useState } from 'react';
-import 'chart.js/auto';
 import { useAuth } from '../../Components/Login/AuthContext';
 import TopicsPie from '../../Components/TopicsPie';
 import TopicProgressPie from '../../Components/TopicProgressPie';
