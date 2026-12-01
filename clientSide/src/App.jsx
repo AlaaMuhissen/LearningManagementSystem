@@ -6,7 +6,6 @@ import { AuthProvider } from './Components/Login/AuthContext'
 import { SyllabusProvider } from './Components/SyllabusContext'
 import { TopicsProvider } from './Components/TopicsContext'
 import { PointsProvider } from './Components/PointsContext'
-import { LanguageStatusProvider } from './Components/LanguageStatusContext'
 import Layout from './Components/Layout/Layout'
 
 // Game pages
@@ -18,8 +17,8 @@ import HTMLPage from './Pages/Game/HTMLPage'
 
 // Teacher pages
 import TeacherDashboard from './Pages/Teacher/TeacherDashboard'
-import ExamPage from './Pages/Teacher/Exampage'
-import ExamResult from './Pages/Teacher/Examresult'
+import ExamPage from './Pages/Student/ExamPage'
+import ExamResult from './Pages/Student/ExamResult'
 
 function App() {
   return (
@@ -28,27 +27,25 @@ function App() {
         <AuthProvider>
           <TopicsProvider>
             <PointsProvider>
-              <LanguageStatusProvider>
-                <Routes>
-                  {/* Auth */}
-                  <Route path='/' element={<LoginPage />} />
-                  <Route path='/signup' element={<SignUpPage />} />
+              <Routes>
+                {/* Auth */}
+                <Route path='/' element={<LoginPage />} />
+                <Route path='/signup' element={<SignUpPage />} />
 
-                  {/* Student — inside Layout */}
-                  <Route path='/dashboard' element={<Layout currentComponent={{ component: <TitlePage /> }} />} />
-                  <Route path='/dashboard/:syllabusId/:language' element={<Layout currentComponent={{ component: <LanguageTopicsPage /> }} />} />
-                  <Route path='/dashboard/:syllabusId/:language/:topic/levels' element={<Layout currentComponent={{ component: <LevelsPage /> }} />} />
-                  <Route path='/dashboard/:syllabusId/:language/:topic/levels/:levelNum/challenges' element={<Layout currentComponent={{ component: <ChallengePage /> }} />} />
-                  <Route path='/dashboard/:syllabusId/:language/:topic/levels/:levelNum/challenges/:challengeNum' element={<Layout currentComponent={{ component: <HTMLPage /> }} />} />
+                {/* Student — inside Layout */}
+                <Route path='/dashboard' element={<Layout currentComponent={{ component: <TitlePage /> }} />} />
+                <Route path='/dashboard/:syllabusId/:language' element={<Layout currentComponent={{ component: <LanguageTopicsPage /> }} />} />
+                <Route path='/dashboard/:syllabusId/:language/:topic/levels' element={<Layout currentComponent={{ component: <LevelsPage /> }} />} />
+                <Route path='/dashboard/:syllabusId/:language/:topic/levels/:levelNum/challenges' element={<Layout currentComponent={{ component: <ChallengePage /> }} />} />
+                <Route path='/dashboard/:syllabusId/:language/:topic/levels/:levelNum/challenges/:challengeNum' element={<Layout currentComponent={{ component: <HTMLPage /> }} />} />
 
-                  {/* Exam — inside Layout (student takes exam) */}
-                  <Route path='/exam/:exam_id' element={<Layout currentComponent={{ component: <ExamPage /> }} />} />
-                  <Route path='/examResult/:exam_id/:score/:total' element={<Layout currentComponent={{ component: <ExamResult /> }} />} />
+                {/* Exam — inside Layout (student takes exam) */}
+                <Route path='/exam/:exam_id' element={<Layout currentComponent={{ component: <ExamPage /> }} />} />
+                <Route path='/examResult/:exam_id/:score/:total' element={<Layout currentComponent={{ component: <ExamResult /> }} />} />
 
-                  {/* Teacher — inside Layout (uses teacher sidebar) */}
-                  <Route path='/teacher-dashboard' element={<Layout currentComponent={{ component: <TeacherDashboard /> }} />} />
-                </Routes>
-              </LanguageStatusProvider>
+                {/* Teacher — inside Layout (uses teacher sidebar) */}
+                <Route path='/teacher-dashboard' element={<Layout currentComponent={{ component: <TeacherDashboard /> }} />} />
+              </Routes>
             </PointsProvider>
           </TopicsProvider>
         </AuthProvider>

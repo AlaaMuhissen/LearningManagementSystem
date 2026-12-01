@@ -58,7 +58,7 @@ At a glance, the platform currently covers:
 | 🧩 **Challenges** | 216 |
 | 🎓 **Audience** | Ages 10–18 |
 
-It started as an inherited project that needed real triage — a full database migration off MySQL onto PostgreSQL, a pass to re-enable features that had been quietly commented out, and a ground-up UI redesign — before growing into its current dark, "coding-native" aesthetic and its AI-powered teaching layer.
+I came up with CodeQuest and built it from scratch. It first ran on MySQL; I later migrated the whole database to PostgreSQL, turned back on features that had been commented out, and redesigned the UI into its current dark, "coding-native" look with an AI-powered teaching layer.
 
 ## ✨ Features
 
@@ -161,6 +161,15 @@ npm run dev
 ```
 
 The app should now be running locally, with the frontend talking to your local backend.
+
+### Running the tests
+
+```bash
+cd serverSide
+npm test
+```
+
+The API tests (Node 22.3+) run the real Express app against an in-memory fake database and fake Firebase, and cover the authorization rules, server-side points and exam grading. GitHub Actions runs them, plus a client lint and build, on every pull request.
 
 ## 🔑 Environment Variables
 

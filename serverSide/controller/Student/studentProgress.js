@@ -1,8 +1,16 @@
 import pool from '../../config/db.js';
 
+// Progress tables use student.id, but the API (and the auth checks) use users.id.
+const studentIdFor = async (userId) => {
+  const { rows } = await pool.query(`SELECT id FROM student WHERE user_id = $1`, [userId]);
+  return rows[0]?.id;
+};
+
 export const insertStudentProgress = async (req, res) => {
-  const { studentId, syllabus_id } = req.params;
+  const { studentId: userId, syllabus_id } = req.params;
   try {
+    const studentId = await studentIdFor(userId);
+    if (!studentId) return res.status(404).json({ error: 'Student not found' });
     const { rows: topicsRows } = await pool.query(
       `SELECT * FROM syllabus_topic WHERE syllabus_id = $1`,
       [syllabus_id]
@@ -27,11 +35,13 @@ export const updateLanguageStatus = async (req, res) => {
   const { student_id } = req.params;
   const { syllabus_id, language_id, started, finished } = req.body;
   try {
+    const studentId = await studentIdFor(student_id);
+    if (!studentId) return res.status(404).json({ error: 'Student not found' });
     await pool.query(
       `UPDATE student_progress
        SET started = $1, finished = $2
        WHERE student_id = $3 AND language_id = $4 AND syllabus_id = $5`,
-      [started, finished, student_id, language_id, syllabus_id]
+      [started, finished, studentId, language_id, syllabus_id]
     );
     res.status(200).json({ message: 'Language finish status updated successfully' });
   } catch (error) {
