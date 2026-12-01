@@ -246,3 +246,17 @@
   from { opacity: 0; transform: translateX(20px); }
   to   { opacity: 1; transform: translateX(0); }
 }
+/* Touch devices: a block that is being dragged follows the finger */
+.touch-drag-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* Dragging a block on a phone must not scroll the page */
+.code-block {
+  touch-action: none;
+}

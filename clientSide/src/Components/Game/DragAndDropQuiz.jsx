@@ -1,8 +1,7 @@
 import API_URL from '../../config/api.js';
+import GameDndProvider from './GameDndProvider';
 import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import DragContainer from './DragContainer';
 import BlocksDiv from './BlocksDiv';
 import { useNavigate } from 'react-router-dom';
@@ -194,7 +193,7 @@ export default function DragAndDropQuiz({
           '80%': { transform: 'translateX(6px)' },
         }
       }}>
-        <DndProvider backend={HTML5Backend}>
+        <GameDndProvider>
           {/* Left — question + drop zones */}
           <Box sx={{ flex: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
             {/* Question */}
@@ -285,7 +284,7 @@ export default function DragAndDropQuiz({
             </Typography>
             <BlocksDiv availableBlocks={availableBlocks} />
           </Box>
-        </DndProvider>
+        </GameDndProvider>
       </Box>
 
       {showPhone && (
