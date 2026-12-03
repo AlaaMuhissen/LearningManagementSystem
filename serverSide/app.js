@@ -9,13 +9,14 @@ import ProgressRoutes from './routes/Student/studentProgress.routes.js';
 import UserRoutes from './routes/user.routes.js';
 import TeacherRoutes from './routes/teacher.routes.js';
 import AiExerciseRoutes from './routes/aiExercise.routes.js';
+import SiteRoutes from './routes/site.routes.js';
 dotenv.config();
 
 // The Express app without listen(), so tests can import it.
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '200kb' }));
 
 app.use('/api/topics', TopicsRoutes);
 app.use('/api/syllabus', SyllabusRoutes);
@@ -24,6 +25,7 @@ app.use('/api/progress', ProgressRoutes);
 app.use('/api/user', UserRoutes);
 app.use('/api/teacher', TeacherRoutes);
 app.use('/api/ai', AiExerciseRoutes);
+app.use('/api/site', SiteRoutes);
 
 app.use(errorHandler);
 
