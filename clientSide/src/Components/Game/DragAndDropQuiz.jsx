@@ -1,7 +1,7 @@
 import API_URL from '../../config/api.js';
 import GameDndProvider from './GameDndProvider';
 import apiFetch from '../../config/apiFetch.js';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import DragContainer from './DragContainer';
 import BlocksDiv from './BlocksDiv';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +13,9 @@ import { useAuth } from '../Login/AuthContext';
 import HintButton from './HintButton';
 import { usePoints } from '../PointsContext';
 import Phone from './Phone';
+import TerminalPreview from './TerminalPreview';
+import { isLineLayout, joinBlocks } from '../CodeRunner/blockLayout';
+import { runnerKind } from '../CodeRunner/runnerKind';
 import { Box, Typography, Button } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -32,6 +35,8 @@ export default function DragAndDropQuiz({
   const [isRun, setIsRun] = useState(false);
   const [counter, setCounter] = useState(0);
   const [resultCode, setResultCode] = useState({ language: 'html', code: '' });
+  // Whole lines of code stack like an editor; tokens (let | name | = ...) stay in one row
+  const lineLayout = useMemo(() => isLineLayout(answer, lan), [answer, lan]);
   const [showPhone, setShowPhone] = useState(false);
   const [wrongAnim, setWrongAnim] = useState(false);
 
@@ -77,11 +82,9 @@ export default function DragAndDropQuiz({
       setCounter(0);
       play();
 
-      // The answer as code. HTML/CSS blocks are tokens on one line ("p {" "color:" "red;" "}");
-      // JavaScript and Python blocks are whole lines.
+      // The answer as code, put together the way the slots are laid out
       const lang = lan?.toLowerCase();
-      const separator = lang === 'javascript' || lang === 'python' ? '\n' : ' ';
-      const code = capturedAnswer.map(b => b.value).join(separator);
+      const code = joinBlocks(capturedAnswer.map(b => b.value), lineLayout);
       setResultCode({ language: lang, code });
       setShowPhone(true);
       setUserAnswer([]);
@@ -118,6 +121,19 @@ export default function DragAndDropQuiz({
       if (allCorrect) handleCorrectAnswer();
     }
   }, [userAnswer]);
+
+  // Close the preview and go to the next challenge
+  const goNext = () => {
+    setShowPhone(false);
+    correctCalledRef.current = false;
+    if (qNum >= allQuestionNum) {
+      navigate(`/dashboard/${syllabusId}/${lan}/${topic}/levels/${parseInt(level) + 1}/challenges/1`);
+      window.location.reload();
+    } else {
+      navigate(`/dashboard/${syllabusId}/${lan}/${topic}/levels/${level}/challenges/${qNum + 1}`);
+      window.location.reload();
+    }
+  };
 
   return (
     <>
@@ -161,7 +177,12 @@ export default function DragAndDropQuiz({
               <Typography sx={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', mb: 1.5, textTransform: 'uppercase', letterSpacing: 1 }}>
                 {parseInt(level) === 1 ? '📥 Drop blocks in the correct order' : '🔨 Arrange all blocks then click Run'}
               </Typography>
-              <Box className="drop-zones-row" sx={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto', pb: 1 }}>
+              <Box
+                className={lineLayout ? 'drop-zones-lines' : 'drop-zones-row'}
+                sx={lineLayout
+                  ? { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 0.75, pb: 1 }
+                  : { display: 'flex', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto', pb: 1 }}
+              >
                 {answer?.map((drop, i) => (
                   <DragContainer
                     availableBlocks={availableBlocks}
@@ -231,21 +252,11 @@ export default function DragAndDropQuiz({
 
       {showPhone && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999 }}>
-          <Phone
-            language={resultCode.language}
-            code={resultCode.code}
-            onClose={() => {
-              setShowPhone(false);
-              correctCalledRef.current = false;
-              if (qNum >= allQuestionNum) {
-                navigate(`/dashboard/${syllabusId}/${lan}/${topic}/levels/${parseInt(level) + 1}/challenges/1`);
-                window.location.reload();
-              } else {
-                navigate(`/dashboard/${syllabusId}/${lan}/${topic}/levels/${level}/challenges/${qNum + 1}`);
-                window.location.reload();
-              }
-            }}
-          />
+          {runnerKind(resultCode.language, resultCode.code) === 'console' ? (
+            <TerminalPreview language={resultCode.language} code={resultCode.code} onClose={goNext} />
+          ) : (
+            <Phone language={resultCode.language} code={resultCode.code} onClose={goNext} />
+          )}
         </div>
       )}
       <ToastContainer position="top-center" autoClose={2000} />

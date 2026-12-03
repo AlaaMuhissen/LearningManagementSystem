@@ -43,7 +43,9 @@ const normalizeError = (error) => {
  *  runKey       run again whenever this number changes (0 = not yet)
  *  autoInputs   answer every input() with "5" instead of showing an Inputs box
  *  showCodeOnError  show the code instead of an error (drag-and-drop answers are fragments)
- *  variant      'panel' (default) or 'phone'
+ *  errorNote    show this calm note instead of an error
+ *  emptyNote    show this when the code printed nothing
+ *  variant      'panel' (default), 'phone' or 'terminal'
  *  height       height of the preview / console
  *  onFinished   ({ ok, output, error }) after each run; output is everything printed
  */
@@ -53,6 +55,8 @@ export default function CodeRunner({
   runKey = 0,
   autoInputs = false,
   showCodeOnError = false,
+  errorNote,
+  emptyNote,
   variant = 'panel',
   height = 320,
   onFinished,
@@ -144,7 +148,7 @@ export default function CodeRunner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey]);
 
-  const isPhone = variant === 'phone';
+  const isPhone = variant === 'phone' || variant === 'terminal';
   const kind = page ? 'page' : 'console';
   const showConsole = kind === 'console' || entries.length > 0 || (error && !showCodeOnError);
 
@@ -192,14 +196,15 @@ export default function CodeRunner({
           <pre className="cq-output">
             {entries.map((e, i) => <span key={i} className={`cq-${e.type}`}>{e.text}</span>)}
           </pre>
-          {error && (
+          {error && errorNote && <div className="cq-system">{errorNote}</div>}
+          {error && !errorNote && (
             <div className="cq-error">
               <div>⚠ {error.line ? `Line ${error.line}: ` : ''}{error.message}</div>
               {hintFor(error.message) && <div className="cq-hint">💡 {hintFor(error.message)}</div>}
             </div>
           )}
           {status === 'done' && !error && entries.length === 0 && (
-            <div className="cq-system">{`Your code ran, but didn't print anything. Use ${lang(language) === 'python' ? 'print()' : 'console.log()'} to show a result.`}</div>
+            <div className="cq-system">{emptyNote || `Your code ran, but didn't print anything. Use ${lang(language) === 'python' ? 'print()' : 'console.log()'} to show a result.`}</div>
           )}
           {status === 'running' && <div className="cq-system">Running…</div>}
         </div>

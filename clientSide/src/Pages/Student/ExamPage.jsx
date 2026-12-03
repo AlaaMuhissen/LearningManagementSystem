@@ -1,5 +1,8 @@
 import API_URL from '../../config/api.js';
 import CodeRunner from '../../Components/CodeRunner/CodeRunner';
+import TerminalPreview from '../../Components/Game/TerminalPreview';
+import { isLineLayout, joinBlocks } from '../../Components/CodeRunner/blockLayout';
+import { runnerKind } from '../../Components/CodeRunner/runnerKind';
 import GameDndProvider from '../../Components/Game/GameDndProvider';
 import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -133,8 +136,10 @@ function ExamPage() {
       toast.success('Correct! 🎉');
       // Show the correct answer running in the phone
       const language = (currentExercise?.language || 'html').toLowerCase();
-      const separator = language === 'javascript' || language === 'python' ? '\n' : '';
-      const code = userAnswer.filter(Boolean).map(b => b.value).join(separator) || freeCode;
+      const placed = userAnswer.filter(Boolean).map(b => b.value);
+      const code = placed.length
+        ? joinBlocks(placed, isLineLayout(currentExercise?.blocks, language))
+        : freeCode;
       setResultCode({ language, code });
       setShowPhone(true);
     } else {
@@ -260,7 +265,12 @@ function ExamPage() {
                 <Typography variant="body2" color="#a0c4ff" sx={{ mb: 1 }}>
                   Put the blocks in the right order, then submit:
                 </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                <Box
+                  className={isLineLayout(currentExercise.blocks, currentExercise.language) ? 'drop-zones-lines' : undefined}
+                  sx={isLineLayout(currentExercise.blocks, currentExercise.language)
+                    ? { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 0.75 }
+                    : { display: 'flex', flexWrap: 'wrap', gap: 1 }}
+                >
                   {currentExercise.blocks?.map((_, i) => (
                     <ExamDropSlot
                       key={i}
@@ -314,7 +324,11 @@ function ExamPage() {
       >
         Skip this exercise →
       </Button>
-      {showPhone && resultCode && <Phone language={resultCode.language} code={resultCode.code} onClose={() => setShowPhone(false)} />}
+      {showPhone && resultCode && (
+        runnerKind(resultCode.language, resultCode.code) === 'console'
+          ? <TerminalPreview language={resultCode.language} code={resultCode.code} onClose={() => setShowPhone(false)} />
+          : <Phone language={resultCode.language} code={resultCode.code} onClose={() => setShowPhone(false)} />
+      )}
     </Box>
   );
 }

@@ -181,3 +181,21 @@
   font-size: 12px;
   white-space: pre-wrap;
 }
+
+/* Terminal window (drag-and-drop answers in JavaScript / Python) */
+.cq-runner-terminal {
+  gap: 0;
+  background: transparent;
+}
+
+.cq-runner-terminal .cq-console {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 14px;
+}
+
+.cq-runner-terminal .cq-console-title {
+  display: none;
+}
