@@ -3,8 +3,11 @@ import { createPortal } from 'react-dom';
 import { DeviceFrameset } from 'react-device-frameset';
 import 'react-device-frameset/styles/marvel-devices.min.css';
 import '../../styles/phone.css';
+import CodeRunner from '../CodeRunner/CodeRunner';
+import { runnerKind } from '../CodeRunner/runnerKind';
 
-function Phone({ resultHtml, onClose }) {
+function Phone({ language, code, onClose }) {
+  const isPage = runnerKind(language, code) === 'page';
   const [refreshKey, setRefreshKey] = useState(0);
   const [showToast, setShowToast] = useState(false);
 
@@ -95,7 +98,7 @@ function Phone({ resultHtml, onClose }) {
             <div className="phone-browserbar">
               <div className="phone-urlbar">
                 <span className="phone-lock">🔒</span>
-                <span className="phone-url">mywebsite.com</span>
+                <span className="phone-url">{isPage ? 'mywebsite.com' : `${language === 'python' ? 'python' : 'node'} — output`}</span>
                 <button
                   className="phone-refresh"
                   onClick={() => setRefreshKey(k => k + 1)}
@@ -104,19 +107,17 @@ function Phone({ resultHtml, onClose }) {
               </div>
             </div>
 
-            {/* Live iframe — resultHtml is already a full HTML document */}
-            <iframe
+            {/* The student's answer, running. JavaScript/Python show their output like a
+                terminal; a drag-and-drop answer may need more code to run on its own,
+                so on an error we show the code they built instead of the error. */}
+            <CodeRunner
               key={refreshKey}
-              srcDoc={resultHtml}
-              title="live-preview"
-              style={{
-                flex: 1,
-                width: '100%',
-                border: 'none',
-                background: '#fff',
-                display: 'block',
-              }}
-              sandbox="allow-scripts allow-same-origin allow-forms"
+              language={language}
+              code={code}
+              runKey={1}
+              autoInputs
+              showCodeOnError={!isPage}
+              variant="phone"
             />
 
             {/* Bottom nav */}

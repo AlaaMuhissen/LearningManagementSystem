@@ -1,0 +1,127 @@
+.cq-runner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.cq-runner-phone {
+  flex: 1;
+  gap: 0;
+  min-height: 0;
+  background: #0d1228;
+}
+
+.cq-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cq-inputs-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.cq-inputs textarea {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.3);
+  color: #e6f1ff;
+  resize: vertical;
+}
+
+.cq-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 14px;
+}
+
+.cq-runner-phone .cq-placeholder {
+  flex: 1;
+  border: none;
+}
+
+.cq-page {
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.cq-runner-phone .cq-page {
+  flex: 1;
+  border-radius: 0;
+}
+
+.cq-console {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #0b1020;
+  border: 1px solid rgba(100, 255, 218, 0.15);
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 13px;
+  overflow: auto;
+}
+
+.cq-runner-phone .cq-console {
+  flex: 1;
+  border-radius: 0;
+  border: none;
+  /* The phone frame is drawn at 50% zoom, so this shows as about 11px */
+  font-size: 22px;
+  padding: 18px 20px;
+}
+
+.cq-runner-phone .cq-console-title {
+  font-size: 16px;
+}
+
+.cq-console-title {
+  font-family: inherit;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.cq-output,
+.cq-code {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  color: #e6f1ff;
+}
+
+.cq-stdout { color: #e6f1ff; }
+.cq-input { color: #64ffda; }
+.cq-warn { color: #ffd166; }
+.cq-stderr { color: #ff6b6b; }
+
+.cq-error {
+  color: #ff6b6b;
+  white-space: pre-wrap;
+}
+
+.cq-hint {
+  margin-top: 4px;
+  color: #ffd166;
+  font-family: -apple-system, sans-serif;
+}
+
+.cq-system {
+  color: rgba(255, 255, 255, 0.45);
+  font-style: italic;
+  font-family: -apple-system, sans-serif;
+}

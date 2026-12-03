@@ -14,6 +14,15 @@ import Editor from '@monaco-editor/react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useActiveExercise } from '../../Components/ActiveExerciseContext';
+import CodeRunner from '../../Components/CodeRunner/CodeRunner';
+import { preloadPython } from '../../Components/CodeRunner/runPython';
+
+// HTML/CSS previews update as you type: a number that changes whenever the code does
+const codeVersion = (text) => {
+  let h = 7;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  return h || 1;
+};
 
 // ---- Theme tokens (shared with rest of app) ----
 const TEAL = '#64ffda';
@@ -100,15 +109,22 @@ export default function StudentPractice() {
   const [pool, setPool] = useState([]);           // shuffled blocks not yet placed (level 1/2)
   const [placed, setPlaced] = useState([]);        // blocks placed in order (level 1/2)
   const [code, setCode] = useState('');            // student code (level 3)
-  const [jsOutput, setJsOutput] = useState('');     // captured console output (level 3 JS)
+  const [jsOutput, setJsOutput] = useState('');     // captured program output (level 3 JS / Python)
+  const [runKey, setRunKey] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [result, setResult] = useState(null); // null | 'correct' | 'incorrect'
+
+  // Start loading Python as soon as it's picked, so the first Run is quick
+  useEffect(() => {
+    if (language === 'python') preloadPython();
+  }, [language]);
 
   const resetSolvingState = (data) => {
     setPlaced([]);
     setPool(data.level <= 2 ? shuffled(data.blocks) : []);
     setCode('');
+    setRunKey(0);
     setJsOutput('');
     setShowHint(false);
     setShowSolution(false);
@@ -191,32 +207,29 @@ export default function StudentPractice() {
       return;
     }
 
-    if (language === 'javascript') {
-      let captured = [];
-      const fakeConsole = { log: (...args) => captured.push(args.map(String).join(' ')) };
-      try {
-        // eslint-disable-next-line no-new-func
-        const fn = new Function('console', code);
-        fn(fakeConsole);
-      } catch (err) {
-        setJsOutput(`Error: ${err.message}`);
-        setResult('incorrect');
-        return;
-      }
-      const outputText = captured.join('\n');
-      setJsOutput(outputText || '(no output)');
-      const cases = exercise.test_cases || [];
-      const correct = cases.length > 0 && cases.every(tc => outputText.includes(tc));
-      setResult(correct ? 'correct' : 'incorrect');
-      if (correct) toast.success('Correct! 🎉');
+    if (language === 'javascript' || language === 'python') {
+      // Runs in the CodeRunner below; checked in onProgramFinished
+      setRunKey(k => k + 1);
       return;
     }
 
-    // Python / Java — no client-side execution available.
-    toast.info("Python and Java can't run in the browser — compare your output against the test cases below, or reveal the solution.");
+    toast.info("This language can't run in the browser yet. Compare your output with the test cases below, or reveal the solution.");
   };
 
-  const canAutoCheck = ['html', 'css', 'javascript'].includes(language);
+  // The program finished: its printed output must contain every test case
+  const onProgramFinished = ({ ok, output, error }) => {
+    setJsOutput(ok ? (output || '(no output)') : `Error: ${error?.message}`);
+    if (!ok) {
+      setResult('incorrect');
+      return;
+    }
+    const cases = exercise?.test_cases || [];
+    const correct = cases.length > 0 && cases.every(tc => output.includes(tc));
+    setResult(correct ? 'correct' : 'incorrect');
+    if (correct) toast.success('Correct! 🎉');
+  };
+
+  const canAutoCheck = ['html', 'css', 'javascript', 'python'].includes(language);
 
   return (
     <Box sx={{ maxWidth: 820, mx: 'auto' }}>
@@ -367,21 +380,15 @@ export default function StudentPractice() {
                 />
               </Box>
 
-              {['html', 'css'].includes(language) && code && (
+              {(['html', 'css'].includes(language) ? code : runKey > 0) && (
                 <Box sx={{ mb: 2 }}>
-                  <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.75rem', mb: 0.5 }}>Preview</Typography>
-                  <Box sx={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', bgcolor: '#fff' }}>
-                    <iframe title="preview" srcDoc={code} style={{ width: '100%', height: 150, border: 'none' }} sandbox="allow-scripts" />
-                  </Box>
-                </Box>
-              )}
-
-              {language === 'javascript' && jsOutput && (
-                <Box sx={{ mb: 2, p: 1.5, borderRadius: '10px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <Typography sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.72rem', mb: 0.5 }}>Console output</Typography>
-                  <Typography sx={{ color: TEAL, fontFamily: '"JetBrains Mono", monospace', fontSize: '0.85rem', whiteSpace: 'pre-wrap' }}>
-                    {jsOutput}
-                  </Typography>
+                  <CodeRunner
+                    language={language}
+                    code={code}
+                    runKey={['html', 'css'].includes(language) ? codeVersion(code) : runKey}
+                    height={['html', 'css'].includes(language) ? 150 : 180}
+                    onFinished={['html', 'css'].includes(language) ? undefined : onProgramFinished}
+                  />
                 </Box>
               )}
 

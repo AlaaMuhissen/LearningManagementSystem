@@ -31,7 +31,7 @@ export default function DragAndDropQuiz({
   const userId = userData?.id;
   const [isRun, setIsRun] = useState(false);
   const [counter, setCounter] = useState(0);
-  const [resultHtml, setResultHtml] = useState('');
+  const [resultCode, setResultCode] = useState({ language: 'html', code: '' });
   const [showPhone, setShowPhone] = useState(false);
   const [wrongAnim, setWrongAnim] = useState(false);
 
@@ -77,70 +77,12 @@ export default function DragAndDropQuiz({
       setCounter(0);
       play();
 
-      // Build live HTML from the captured answer
-      // Join with space so CSS tokens like "p {" "color:" "red;" "}" become valid
-      const code = capturedAnswer.map(b => b.value).join(' ');
-      let liveHtml;
+      // The answer as code. HTML/CSS blocks are tokens on one line ("p {" "color:" "red;" "}");
+      // JavaScript and Python blocks are whole lines.
       const lang = lan?.toLowerCase();
-
-      if (lang === 'css') {
-        // CSS must go in <head> for browser to apply it
-        liveHtml = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    /* Base styles */
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, sans-serif; padding: 16px; margin: 0; font-size: 14px; line-height: 1.6; color: #333; }
-    a { color: #007aff; }
-    button { cursor: pointer; padding: 6px 14px; }
-    .card { border: 1px solid #ccc; padding: 12px; border-radius: 6px; margin: 8px 0; }
-    .container { display: flex; gap: 8px; margin: 8px 0; }
-    .item { border: 1px solid #ccc; padding: 8px; flex: 1; }
-    /* ✏️ Student CSS */
-    ${code}
-  </style>
-</head>
-<body>
-  <h1>Heading 1</h1>
-  <h2>Heading 2</h2>
-  <p>This is a paragraph of text to show your styles.</p>
-  <div class="card">This is a card div</div>
-  <div class="container">
-    <div class="item">Item 1</div>
-    <div class="item">Item 2</div>
-  </div>
-  <a href="#">This is a link — click me!</a>
-  <br><br>
-  <button>Click me</button>
-  <ul><li>List item 1</li><li>List item 2</li></ul>
-</body>
-</html>`;
-      } else {
-        // HTML: wrap in proper document
-        liveHtml = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, sans-serif; padding: 16px; margin: 0; font-size: 14px; line-height: 1.6; color: #333; }
-    a { color: #007aff; }
-    img { max-width: 100%; height: auto; }
-    button { cursor: pointer; padding: 6px 14px; }
-    table { border-collapse: collapse; width: 100%; }
-    td, th { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
-    ul, ol { padding-left: 20px; }
-    nav { display: flex; gap: 12px; padding: 8px 0; }
-  </style>
-</head>
-<body>${code}</body>
-</html>`;
-      }
-      setResultHtml(liveHtml);
+      const separator = lang === 'javascript' || lang === 'python' ? '\n' : ' ';
+      const code = capturedAnswer.map(b => b.value).join(separator);
+      setResultCode({ language: lang, code });
       setShowPhone(true);
       setUserAnswer([]);
 
@@ -290,7 +232,8 @@ export default function DragAndDropQuiz({
       {showPhone && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999 }}>
           <Phone
-            resultHtml={resultHtml}
+            language={resultCode.language}
+            code={resultCode.code}
             onClose={() => {
               setShowPhone(false);
               correctCalledRef.current = false;
