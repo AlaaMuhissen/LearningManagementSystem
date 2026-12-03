@@ -6,7 +6,10 @@ import { getAuth } from "firebase/auth";
 // vercel.json forwards /__/auth/* to Firebase, so sign-in runs on our own
 // address instead. Each host listed here must also be added as an authorized
 // redirect URI (https://<host>/__/auth/handler) in Google Cloud and Facebook.
-const SAME_SITE_AUTH_HOSTS = ["learning-management-system-xr3x.vercel.app"];
+// Paused until https://learning-management-system-xr3x.vercel.app/__/auth/handler
+// is accepted by the Google OAuth client. To turn it back on, put the host back:
+// const SAME_SITE_AUTH_HOSTS = ["learning-management-system-xr3x.vercel.app"];
+const SAME_SITE_AUTH_HOSTS = [];
 
 const host = typeof window !== "undefined" ? window.location.host : "";
 export const usesSameSiteAuth = SAME_SITE_AUTH_HOSTS.includes(host);
