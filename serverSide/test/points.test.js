@@ -139,3 +139,27 @@ test('the question list sends level 1 and 2 blocks but never level 3 answers', a
   assert.deepEqual(res.body['2'][0].answer_values, [{ id: 21, value: '<h1>' }]);
   assert.deepEqual(res.body['3'][0].answer_values, []);
 });
+
+test('level 3 questions come with their test cases', async () => {
+  db.on('SELECT id FROM topics', () => ({ rows: [{ id: 1 }] }));
+  db.on('FROM question q LEFT JOIN answer a', () => ({
+    rows: [{ question_id: 25, question_text: 'largest', reward: 10, level: 3, hint: null, answer_id: 1, answer_value: 'return' }],
+  }));
+  db.on('FROM question_test', () => ({
+    rows: [{ question_id: 25, call_expr: 'largest([3, 9, 2])', inputs: [], expected: '9' }],
+  }));
+  const res = await request(app).get('/api/QA/getAllQuestionAndAnswer/1/javascript/Functions');
+  assert.deepEqual(res.body['3'][0].tests, [{ call: 'largest([3, 9, 2])', inputs: [], expected: '9' }]);
+  assert.deepEqual(res.body['3'][0].answer_values, []);
+});
+
+test('questions still load before the test table exists', async () => {
+  db.on('SELECT id FROM topics', () => ({ rows: [{ id: 1 }] }));
+  db.on('FROM question q LEFT JOIN answer a', () => ({
+    rows: [{ question_id: 25, question_text: 'largest', reward: 10, level: 3, hint: null, answer_id: null, answer_value: null }],
+  }));
+  db.on('FROM question_test', () => { const e = new Error('relation "question_test" does not exist'); e.code = '42P01'; throw e; });
+  const res = await request(app).get('/api/QA/getAllQuestionAndAnswer/1/javascript/Functions');
+  assert.equal(res.status, 200);
+  assert.equal(res.body['3'][0].tests, undefined);
+});

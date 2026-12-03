@@ -147,6 +147,7 @@ function HTMLPage() {
               hint={currentQuestion?.hint}
               questionId={currentQuestion?.question_id}
               onHintUsed={() => setHintUsed(true)}
+              tests={currentQuestion?.tests || []}
             />
           ) : (
             <DragAndDropQuiz
