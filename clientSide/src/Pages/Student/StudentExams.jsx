@@ -38,7 +38,7 @@ function StudentExams() {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: { xs: 1, sm: 3 } }}>
       <Typography variant="h4" fontWeight="bold" color="#fff" gutterBottom>
         My Exams
       </Typography>
@@ -47,7 +47,7 @@ function StudentExams() {
       </Typography>
 
       {exams.length === 0 ? (
-        <Paper sx={{ p: 4, textAlign: 'center', bgcolor: '#193255' }}>
+        <Paper sx={{ p: { xs: 3, sm: 4 }, textAlign: 'center', bgcolor: '#193255' }}>
           <QuizIcon sx={{ fontSize: 60, color: '#5698f0', mb: 2 }} />
           <Typography variant="h6" color="#fff">No exams yet</Typography>
           <Typography color="#a0c4ff">Your teacher hasnot assigned any exams yet.</Typography>
@@ -61,7 +61,7 @@ function StudentExams() {
             return (
             <Grid item xs={12} sm={6} md={4} key={exam.id}>
               <Paper sx={{
-                p: 3, bgcolor: '#193255', border: '1px solid #2d4a6e',
+                p: { xs: 2, sm: 3 }, bgcolor: '#193255', border: '1px solid #2d4a6e',
                 borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column',
                 transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-4px)' }
               }}>

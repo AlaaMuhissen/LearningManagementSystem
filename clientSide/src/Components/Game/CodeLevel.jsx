@@ -1,7 +1,7 @@
 import API_URL from '../../config/api.js';
 import apiFetch from '../../config/apiFetch.js';
 import { useEffect, useState } from 'react';
-import Editor from '@monaco-editor/react';
+import Editor from '../CodeEditor/CodeEditor';
 import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';

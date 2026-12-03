@@ -66,7 +66,7 @@ function HTMLPage() {
   }, [currentQuestion, language, levelNum, isFreeCoding]);
 
   return (
-    <Box sx={{ p: { xs: 1.5, md: 2 } }}>
+    <Box sx={{ p: { xs: 0.5, md: 2 } }}>
       {/* Top bar */}
       <Box sx={{ mb: 2 }}>
         {/* Breadcrumb */}

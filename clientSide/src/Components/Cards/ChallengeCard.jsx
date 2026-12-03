@@ -8,13 +8,14 @@ import '../../styles/challengecard.css';
 
 function ChallengeCard({ questionNum, levelColor }) {
   const navigate = useNavigate();
-  const { syllabusId, topic, levelNum } = useParams();
+  const { syllabusId, language, topic, levelNum } = useParams();
   const [status, setStatus] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const topics = useTopics();
+  const topics = useTopics(syllabusId, language);
   const { userData } = useAuth();
   const studentId = userData?.id;
-  const topicData = topics.find(top => top.topic_name === topic);
+  // Topic names repeat across languages (Loops, Functions...), so match both
+  const topicData = topics.find(top => top.topic_name === topic && top.lanName?.toLowerCase() === language?.toLowerCase());
   const color = levelColor || '#64ffda';
 
   const handleClick = () => {

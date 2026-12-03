@@ -6,9 +6,9 @@ function TitlePage() {
   const syllabus = useSyllabus();
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box sx={{ p: { xs: 1, md: 3 } }}>
       {/* Header */}
-      <Box sx={{ mb: 4 }}>
+      <Box sx={{ mb: { xs: 3, md: 4 } }}>
         <Typography sx={{
           fontSize: { xs: 22, md: 28 },
           fontWeight: 800,

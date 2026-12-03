@@ -529,3 +529,13 @@
   border-color: rgba(24,119,242,0.4) !important;
   background: rgba(24,119,242,0.08) !important;
 }
+
+/* iOS Safari zooms the page into any input under 16px and stays zoomed */
+@media (max-width: 600px) {
+  .field-input,
+  .login-form input[type="email"],
+  .login-form input[type="password"],
+  .login-form input[type="text"] {
+    font-size: 16px !important;
+  }
+}

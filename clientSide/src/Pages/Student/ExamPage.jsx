@@ -11,7 +11,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../Components/Login/AuthContext';
 import ExamDropSlot from '../../Components/Game/ExamDropSlot';
 import BlocksDiv from '../../Components/Game/BlocksDiv';
-import Editor from '@monaco-editor/react';
+import Editor from '../../Components/CodeEditor/CodeEditor';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';

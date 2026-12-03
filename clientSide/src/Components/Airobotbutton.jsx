@@ -96,10 +96,10 @@ export default function AIRobotButton({ context: teacherContext }) {
       <Box
         onClick={() => setOpen(o => !o)}
         sx={{
-          position: 'fixed', bottom: 24, right: 24, zIndex: 1300,
-          width: 60, height: 60, borderRadius: '50%',
+          position: 'fixed', bottom: { xs: 'calc(14px + env(safe-area-inset-bottom))', sm: 24 }, right: { xs: 12, sm: 24 }, zIndex: 1300,
+          width: { xs: 48, sm: 60 }, height: { xs: 48, sm: 60 }, borderRadius: '50%',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 28, cursor: 'pointer',
+          fontSize: { xs: 22, sm: 28 }, cursor: 'pointer',
           background: `linear-gradient(135deg, ${TEAL}, ${BLUE})`,
           boxShadow: `0 4px 24px ${TEAL}55`,
           animation: open ? 'none' : 'robot-bounce 2.4s ease-in-out infinite',
@@ -129,10 +129,10 @@ export default function AIRobotButton({ context: teacherContext }) {
       {/* Chat panel */}
       {open && (
         <Box sx={{
-          position: 'fixed', bottom: 96, right: 24, zIndex: 1300,
-          width: { xs: 'calc(100vw - 32px)', sm: 340 },
+          position: 'fixed', bottom: { xs: 'calc(72px + env(safe-area-inset-bottom))', sm: 96 }, right: { xs: 12, sm: 24 }, zIndex: 1300,
+          width: { xs: 'calc(100vw - 24px)', sm: 340 },
           height: 440,
-          maxHeight: 'calc(100vh - 140px)',
+          maxHeight: { xs: 'calc(100dvh - 140px)', sm: 'calc(100vh - 140px)' },
           display: 'flex', flexDirection: 'column',
           borderRadius: '16px', overflow: 'hidden',
           background: 'rgba(13,18,40,0.97)',
@@ -205,7 +205,8 @@ export default function AIRobotButton({ context: teacherContext }) {
                   background: 'rgba(255,255,255,0.03)',
                   borderRadius: '10px',
                   color: '#e6f1ff',
-                  fontSize: '0.85rem',
+                  // 16px on phones stops iOS Safari zooming in on focus
+                  fontSize: { xs: '1rem', sm: '0.85rem' },
                   '& fieldset': { borderColor: 'rgba(255,255,255,0.12)' },
                   '&.Mui-focused fieldset': { borderColor: TEAL },
                 },

@@ -97,3 +97,38 @@
   z-index: -1;
   pointer-events: none;
 }
+/* Phones: two cards per row so all four languages fit on one screen */
+@media (max-width: 600px) {
+  .puzzle-card {
+    width: calc(50% - 8px);
+    max-width: 180px;
+  }
+
+  .puzzle-svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .puzzle-emoji {
+    font-size: 44px;
+  }
+
+  .puzzle-name {
+    font-size: 14px;
+  }
+
+  .puzzle-sub {
+    font-size: 11px;
+  }
+}
+
+/* Touch screens keep :hover after a tap, which left the card tilted */
+@media (hover: none) {
+  .puzzle-card:hover {
+    transform: none;
+  }
+
+  .puzzle-card:hover .puzzle-emoji {
+    transform: translate(-50%, -52%);
+  }
+}

@@ -75,7 +75,7 @@ export default function AppBarMU({ open, handleDrawerOpen, handleDrawerClose }) 
 
   return (
     <AppBar position="fixed" open={open} isMobile={isMobile}>
-      <Toolbar sx={{ minHeight: '64px !important', px: 2.5, gap: 2 }}>
+      <Toolbar sx={{ minHeight: { xs: '56px !important', sm: '64px !important' }, px: { xs: 1.5, sm: 2.5 }, gap: { xs: 1.5, sm: 2 } }}>
 
         {/* Menu toggle — single icon, no logo here */}
         <IconButton
@@ -92,6 +92,16 @@ export default function AppBarMU({ open, handleDrawerOpen, handleDrawerClose }) 
             ? <MenuOpenIcon sx={{ fontSize: 20 }} />
             : <MenuIcon sx={{ fontSize: 20 }} />}
         </IconButton>
+
+        {/* Phone title (the greeting is hidden on small screens) */}
+        <Box sx={{
+          flex: 1, display: { xs: 'block', sm: 'none' },
+          fontSize: 17, fontWeight: 800,
+          background: 'linear-gradient(90deg, #64ffda, #4fc3f7)',
+          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+        }}>
+          CodeQuest
+        </Box>
 
         {/* Greeting */}
         <Box sx={{ flex: 1, display: { xs: 'none', sm: 'block' } }}>
@@ -121,7 +131,7 @@ export default function AppBarMU({ open, handleDrawerOpen, handleDrawerClose }) 
             background: 'rgba(255,215,0,0.07)',
             border: '1px solid rgba(255,215,0,0.18)',
             borderRadius: '16px',
-            px: 2.5, py: 1,
+            px: { xs: 1.5, sm: 2.5 }, py: { xs: 0.5, sm: 1 },
             position: 'relative',
             overflow: 'hidden',
             cursor: 'default',

@@ -67,7 +67,8 @@ export default function DragContainer({
   };
 
   const isEmpty = board.length === 0;
-  const isWrong = (!equal && parseInt(level) === 1) ||
+  // An empty slot is never "wrong" — it only turns red after a bad drop
+  const isWrong = (!isEmpty && !equal && parseInt(level) === 1) ||
     wrongBlocks.some(obj => obj.boardId === boardId);
   const isCorrect = !isEmpty && !isWrong;
 

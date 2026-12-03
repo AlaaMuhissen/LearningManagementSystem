@@ -38,7 +38,7 @@ export const ShowProgress = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-2 md:p-4">
+    <div className="flex flex-col gap-6 p-0 md:p-4">
 
       {/* Page header */}
       <div className="flex items-center gap-3 mb-1">
@@ -52,7 +52,7 @@ export const ShowProgress = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         {/* Language progress */}
-        <section className="rounded-2xl p-5 bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
+        <section className="rounded-2xl p-3 md:p-5 bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-lg">🌐</span>
             <h2 className="text-sm md:text-base font-bold uppercase tracking-wider text-[#64ffda]">
@@ -60,13 +60,13 @@ export const ShowProgress = () => {
             </h2>
           </div>
           <p className="text-xs text-white/30 mb-4 ml-7">How far you have gotten in each language overall</p>
-          <div className="flex flex-wrap w-full justify-center items-start gap-4">
+          <div className="flex flex-wrap w-full justify-center items-start gap-3 md:gap-4">
             <LanguagePie syllabus_id={1} />
           </div>
         </section>
 
         {/* Topics progress */}
-        <section className="rounded-2xl p-5 bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
+        <section className="rounded-2xl p-3 md:p-5 bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-lg">📊</span>
             <h2 className="text-sm md:text-base font-bold uppercase tracking-wider text-[#4fc3f7]">
@@ -74,7 +74,7 @@ export const ShowProgress = () => {
             </h2>
           </div>
           <p className="text-xs text-white/30 mb-4 ml-7">Topics completed within each language</p>
-          <div className="flex flex-wrap w-full justify-center items-start gap-4">
+          <div className="flex flex-wrap w-full justify-center items-start gap-3 md:gap-4">
             {syllabus?.map((lan, index) => (
               <TopicProgressPie
                 syllabus_id={1}
@@ -88,7 +88,7 @@ export const ShowProgress = () => {
       </div>
 
       {/* Levels breakdown */}
-      <section className="rounded-2xl p-5 bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
+      <section className="rounded-2xl p-3 md:p-5 bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <span className="text-lg">🏆</span>

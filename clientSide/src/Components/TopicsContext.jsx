@@ -35,7 +35,10 @@ export const TopicsProvider = ({ children }) => {
 export const useTopics = (syllabusId, language) => {
   const { topics, setSyllabusId, setLanguage ,setTopicName } = useContext(TopicsContext);
   
+  // Only pages that know the syllabus and language set them; a card calling
+  // useTopics() with no arguments must not clear what its page set.
   useEffect(() => {
+    if (syllabusId === undefined || language === undefined) return;
     setSyllabusId(syllabusId);
     setLanguage(language);
 

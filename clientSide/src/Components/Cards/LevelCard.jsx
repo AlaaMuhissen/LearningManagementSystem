@@ -15,8 +15,9 @@ function LevelCard({ syllabusId, language, topic, levelNumber, levelConfig }) {
   const [prevLevelCompleted, setPrevLevelCompleted] = useState(false);
   const { userData } = useAuth();
   const studentId = userData?.id;
-  const topics = useTopics();
-  const topicData = topics.find(top => top.topic_name === topic);
+  const topics = useTopics(syllabusId, language);
+  // Topic names repeat across languages (Loops, Functions...), so match both
+  const topicData = topics.find(top => top.topic_name === topic && top.lanName?.toLowerCase() === language?.toLowerCase());
 
   const cfg = levelConfig || { label: `Level ${levelNumber}`, emoji: '🎯', color: '#64ffda', desc: '' };
   const isLocked = levelNumber !== 1 && !prevLevelCompleted;

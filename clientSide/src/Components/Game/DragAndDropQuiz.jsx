@@ -144,7 +144,7 @@ export default function DragAndDropQuiz({
       <Box sx={{
         display: 'flex',
         flexDirection: { xs: 'column', lg: 'row' },
-        gap: 3,
+        gap: { xs: 2, sm: 3 },
         minHeight: 360,
         animation: wrongAnim ? 'shake 0.5s ease' : 'none',
         '@keyframes shake': {
@@ -157,13 +157,13 @@ export default function DragAndDropQuiz({
       }}>
         <GameDndProvider>
           {/* Left — question + drop zones */}
-          <Box sx={{ flex: 2, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <Box sx={{ flex: 2, display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 3 }, minWidth: 0 }}>
             {/* Question */}
             <Box sx={{
               background: 'rgba(100,255,218,0.04)',
               border: '1px solid rgba(100,255,218,0.12)',
               borderRadius: '14px',
-              p: 2.5,
+              p: { xs: 2, sm: 2.5 },
             }}>
               <Typography sx={{
                 fontSize: { xs: 15, md: 18 },
@@ -243,14 +243,12 @@ export default function DragAndDropQuiz({
             background: 'rgba(255,255,255,0.02)',
             border: '1px solid rgba(255,255,255,0.06)',
             borderRadius: '14px',
-            p: 2,
+            p: { xs: 1.5, sm: 2 },
             display: 'flex',
             flexDirection: 'column',
             gap: 1,
+            minWidth: 0,
           }}>
-            <Typography sx={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', mb: 1, textTransform: 'uppercase', letterSpacing: 1 }}>
-              🧩 Code Blocks — drag to answer
-            </Typography>
             <BlocksDiv availableBlocks={availableBlocks} />
           </Box>
         </GameDndProvider>
