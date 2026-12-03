@@ -48,3 +48,13 @@ export function socialAuthErrorMessage(error, providerName) {
       return `Something went wrong signing in with ${providerName}${code ? ` (${code})` : ''}. Please try again.`;
   }
 }
+
+/**
+ * Safari (iPhone, iPad and Mac), but not Chrome/Firefox/Edge on iPhone, which
+ * report "CriOS" / "FxiOS" / "EdgiOS". Safari blocks the sign-in popup from
+ * talking to our page, so it signs in with a full-page redirect instead.
+ */
+export function isSafari() {
+  const ua = navigator.userAgent || '';
+  return /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Android/i.test(ua);
+}
