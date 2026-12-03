@@ -13,6 +13,7 @@ import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import InsightsIcon from '@mui/icons-material/Insights';
 import BarChartIcon from '@mui/icons-material/BarChart';
+import WebIcon from '@mui/icons-material/Web';
 import { CircularProgress, useMediaQuery } from '@mui/material';
 import { ShowProgress } from '../../Pages/Game/ShowProgress';
 import AppBarMU from './AppBar';
@@ -29,6 +30,8 @@ import StudentExams from '../../Pages/Student/StudentExams';
 import JoinTeacher from '../../Pages/Student/JoinTeacher';
 import StudentPractice from '../../Pages/Student/StudentPractice';
 import TeacherStats from '../../Pages/Teacher/TeacherStats';
+import TeacherWebsites from '../../Pages/Teacher/TeacherWebsites';
+import MyWebsite from '../../Pages/Student/MyWebsite';
 
 const drawerWidth = 260;
  
@@ -88,11 +91,13 @@ const TeacherContentOptions = [
   { icon: <QuizIcon sx={{ fontSize: 22, color: '#ffd700' }} />,          text: 'Exams',       tab: 2 },
   { icon: <AssessmentIcon sx={{ fontSize: 22, color: '#f97316' }} />,    text: 'Submissions', tab: 3 },
   { icon: <InsightsIcon sx={{ fontSize: 22, color: '#ec4899' }} />,      text: 'Analytics',   tab: 4 },
+  { icon: <WebIcon sx={{ fontSize: 22, color: '#4ade80' }} />,          text: 'Websites',    tab: null, component: <TeacherWebsites /> },
   { icon: <BarChartIcon sx={{ fontSize: 22, color: '#64ffda' }} />,      text: 'Stats',       tab: null, component: <TeacherStats /> },
 ];
  
 const StudentContentOptions = [
   { icon: <FaPencilRuler fontSize="20px" />, text: 'My Exercises', component: <TitlePage /> },
+  { icon: <WebIcon sx={{ fontSize: 22 }} />, text: 'My Website', component: <MyWebsite /> },
   { icon: <FitnessCenterIcon sx={{ fontSize: 22 }} />, text: 'Practice', component: <StudentPractice /> },
   { icon: <QuizIcon sx={{ fontSize: 22 }} />, text: 'My Exams', component: <StudentExams /> },
   { icon: <GroupAddIcon sx={{ fontSize: 22 }} />, text: 'Join Teacher', component: <JoinTeacher /> },
