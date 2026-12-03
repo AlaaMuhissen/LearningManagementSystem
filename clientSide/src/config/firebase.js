@@ -1,9 +1,19 @@
 import { initializeApp } from "firebase/app";
-import {getAuth} from "firebase/auth"
+import { getAuth } from "firebase/auth";
+
+// Safari blocks the Google/Facebook sign-in window from talking to our page
+// when that window runs on another site (firebaseapp.com). On these hosts,
+// vercel.json forwards /__/auth/* to Firebase, so sign-in runs on our own
+// address instead. Each host listed here must also be added as an authorized
+// redirect URI (https://<host>/__/auth/handler) in Google Cloud and Facebook.
+const SAME_SITE_AUTH_HOSTS = ["learning-management-system-xr3x.vercel.app"];
+
+const host = typeof window !== "undefined" ? window.location.host : "";
+export const usesSameSiteAuth = SAME_SITE_AUTH_HOSTS.includes(host);
 
 const firebaseConfig = {
   apiKey: "AIzaSyBoUzorQTyh8t5mkpvygExujpY0QtXs1oU",
-  authDomain: "learningmanagementsystem-fa968.firebaseapp.com",
+  authDomain: usesSameSiteAuth ? host : "learningmanagementsystem-fa968.firebaseapp.com",
   projectId: "learningmanagementsystem-fa968",
   storageBucket: "learningmanagementsystem-fa968.appspot.com",
   messagingSenderId: "561927091463",
@@ -11,8 +21,6 @@ const firebaseConfig = {
   measurementId: "G-2P1V2CJ88B"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-
