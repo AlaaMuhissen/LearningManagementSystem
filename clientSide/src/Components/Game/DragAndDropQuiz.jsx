@@ -14,7 +14,7 @@ import HintButton from './HintButton';
 import { usePoints } from '../PointsContext';
 import Phone from './Phone';
 import TerminalPreview from './TerminalPreview';
-import { isLineLayout, joinBlocks } from '../CodeRunner/blockLayout';
+import { groupIntoLines, joinRows } from '../CodeRunner/blockLayout';
 import { runnerKind } from '../CodeRunner/runnerKind';
 import { Box, Typography, Button } from '@mui/material';
 import { ToastContainer, toast } from 'react-toastify';
@@ -35,8 +35,10 @@ export default function DragAndDropQuiz({
   const [isRun, setIsRun] = useState(false);
   const [counter, setCounter] = useState(0);
   const [resultCode, setResultCode] = useState({ language: 'html', code: '' });
-  // Whole lines of code stack like an editor; tokens (let | name | = ...) stay in one row
-  const lineLayout = useMemo(() => isLineLayout(answer, lan), [answer, lan]);
+  // Slots are laid out like the code: blocks of the same line share a row,
+  // each new line starts a new row (worked out from the correct answer)
+  const rows = useMemo(() => groupIntoLines(answer, lan), [answer, lan]);
+  const multiLine = rows.length > 1;
   const [showPhone, setShowPhone] = useState(false);
   const [wrongAnim, setWrongAnim] = useState(false);
 
@@ -84,7 +86,9 @@ export default function DragAndDropQuiz({
 
       // The answer as code, put together the way the slots are laid out
       const lang = lan?.toLowerCase();
-      const code = joinBlocks(capturedAnswer.map(b => b.value), lineLayout);
+      // Read the blocks slot by slot (they were stored in the order they were dropped)
+      const valueInSlot = (i) => capturedAnswer.find(b => b.boardId === answer[i]?.id)?.value ?? '';
+      const code = joinRows(rows, valueInSlot);
       setResultCode({ language: lang, code });
       setShowPhone(true);
       setUserAnswer([]);
@@ -177,28 +181,30 @@ export default function DragAndDropQuiz({
               <Typography sx={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', mb: 1.5, textTransform: 'uppercase', letterSpacing: 1 }}>
                 {parseInt(level) === 1 ? '📥 Drop blocks in the correct order' : '🔨 Arrange all blocks then click Run'}
               </Typography>
-              <Box
-                className={lineLayout ? 'drop-zones-lines' : 'drop-zones-row'}
-                sx={lineLayout
-                  ? { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 0.75, pb: 1 }
-                  : { display: 'flex', alignItems: 'center', flexWrap: 'nowrap', overflowX: 'auto', pb: 1 }}
-              >
-                {answer?.map((drop, i) => (
-                  <DragContainer
-                    availableBlocks={availableBlocks}
-                    key={i}
-                    boardId={drop.id}
-                    slotIndex={i}
-                    totalSlots={answer.length}
-                    level={parseInt(level)}
-                    setUserAnswerCallback={setUserAnswer}
-                    userAnswer={userAnswer}
-                    isRun={isRun}
-                    answerBlockNum={answer.length}
-                    onCorrectAnswer={handleCorrectAnswer}
-                    counter={setCounter}
-                    tempC={counter}
-                  />
+              <Box className={multiLine ? 'code-rows' : 'drop-zones-row'} sx={{ pb: 1, overflowX: 'auto' }}>
+                {rows.map((row, r) => (
+                  <Box key={r} className={row.length === 1 ? 'code-row code-row-single' : 'code-row'}>
+                    {row.map((i) => {
+                      const drop = answer[i];
+                      return (
+                        <DragContainer
+                          availableBlocks={availableBlocks}
+                          key={i}
+                          boardId={drop.id}
+                          slotIndex={i}
+                          totalSlots={answer.length}
+                          level={parseInt(level)}
+                          setUserAnswerCallback={setUserAnswer}
+                          userAnswer={userAnswer}
+                          isRun={isRun}
+                          answerBlockNum={answer.length}
+                          onCorrectAnswer={handleCorrectAnswer}
+                          counter={setCounter}
+                          tempC={counter}
+                        />
+                      );
+                    })}
+                  </Box>
                 ))}
               </Box>
             </Box>
