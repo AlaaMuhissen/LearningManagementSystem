@@ -1,6 +1,6 @@
 import API_URL from '../../config/api.js';
 import apiFetch from '../../config/apiFetch.js';
-import  { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
@@ -8,6 +8,17 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useAuth } from '../Login/AuthContext';
 import HintButton from './HintButton';
 import { usePoints } from '../PointsContext';
+import CodeRunner from '../CodeRunner/CodeRunner';
+import { runnerKind } from '../CodeRunner/runnerKind';
+import { preloadPython } from '../CodeRunner/runPython';
+
+// Editor language and starter text for each course language
+const EDITOR = {
+  html: { monaco: 'html', starter: '<!-- Write your HTML here -->\n' },
+  css: { monaco: 'css', starter: '/* Write your CSS here */\n' },
+  javascript: { monaco: 'javascript', starter: '// Write your JavaScript here\n' },
+  python: { monaco: 'python', starter: '# Write your Python here\n' },
+};
 
 export default function CodeLevel({
   syllabusId,
@@ -23,8 +34,10 @@ export default function CodeLevel({
   onHintUsed,
   questionId
 }) {
-  const [code, setCode] = useState('<!-- Write your HTML here -->\n');
-  const [preview, setPreview] = useState('');
+  const language = String(lan || 'html').toLowerCase();
+  const editor = EDITOR[language] || EDITOR.html;
+  const [code, setCode] = useState(editor.starter);
+  const [runKey, setRunKey] = useState(0);
   const [hasRun, setHasRun] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const navigate = useNavigate();
@@ -32,8 +45,13 @@ export default function CodeLevel({
   const { claimQuestionReward } = usePoints();
   const userId = userData?.id;
 
+  // Start downloading Python while the student reads the question
+  useEffect(() => {
+    if (language === 'python') preloadPython();
+  }, [language]);
+
   const runCode = () => {
-    setPreview(code);
+    setRunKey((k) => k + 1);
     setHasRun(true);
   };
 
@@ -98,7 +116,7 @@ export default function CodeLevel({
         <div className="rounded-lg overflow-hidden border border-[#2d4a6e]">
           <Editor
             height="350px"
-            language="html"
+            language={editor.monaco}
             theme="vs-dark"
             value={code}
             onChange={(val) => setCode(val || '')}
@@ -128,24 +146,12 @@ export default function CodeLevel({
         </div>
       </div>
 
-      {/* Right: live preview */}
+      {/* Right: result of running the code */}
       <div className="flex flex-col flex-1 gap-2">
-        <p className="font-bold text-sm text-gray-400 uppercase tracking-wider">Preview</p>
-        <div className="rounded-lg overflow-hidden border border-[#2d4a6e] bg-white flex-1" style={{ minHeight: '350px' }}>
-          {preview ? (
-            <iframe
-              title="preview"
-              srcDoc={preview}
-              className="w-full h-full"
-              style={{ minHeight: '350px', border: 'none' }}
-              sandbox="allow-scripts"
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-              Press ▶ Run to see your output
-            </div>
-          )}
-        </div>
+        <p className="font-bold text-sm text-gray-400 uppercase tracking-wider">
+          {runnerKind(language, code) === 'console' ? 'Output' : 'Preview'}
+        </p>
+        <CodeRunner language={language} code={code} runKey={runKey} height={350} />
       </div>
 
       <ToastContainer />

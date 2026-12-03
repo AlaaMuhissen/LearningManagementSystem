@@ -1,4 +1,5 @@
 import API_URL from '../../config/api.js';
+import CodeRunner from '../../Components/CodeRunner/CodeRunner';
 import GameDndProvider from '../../Components/Game/GameDndProvider';
 import apiFetch from '../../config/apiFetch.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -25,11 +26,11 @@ function ExamPage() {
   // Drag exercises: userAnswer[i] is the block in slot i (or empty)
   const [userAnswer, setUserAnswer] = useState([]);
   const [freeCode, setFreeCode] = useState('');
-  const [preview, setPreview] = useState('');
+  const [runKey, setRunKey] = useState(0);
   const [timeLeft, setTimeLeft] = useState(null);
   const [assignmentId, setAssignmentId] = useState(null);
   const [answers, setAnswers] = useState([]);
-  const [resultHtml, setResultHtml] = useState('');
+  const [resultCode, setResultCode] = useState(null); // { language, code } shown in the phone
   const [showPhone, setShowPhone] = useState(false);
   const timerRef = useRef(null);
 
@@ -130,12 +131,12 @@ function ExamPage() {
 
     if (isCorrect) {
       toast.success('Correct! 🎉');
-      // Show phone preview for HTML/CSS
-      if (['html', 'css'].includes(currentExercise?.language?.toLowerCase())) {
-        const html = userAnswer.filter(Boolean).map(b => b.value).join('') || freeCode;
-        setResultHtml(html);
-        setShowPhone(true);
-      }
+      // Show the correct answer running in the phone
+      const language = (currentExercise?.language || 'html').toLowerCase();
+      const separator = language === 'javascript' || language === 'python' ? '\n' : '';
+      const code = userAnswer.filter(Boolean).map(b => b.value).join(separator) || freeCode;
+      setResultCode({ language, code });
+      setShowPhone(true);
     } else {
       toast.error('Not quite right');
     }
@@ -147,9 +148,9 @@ function ExamPage() {
         setCurrentIndex(i => i + 1);
         setUserAnswer([]);
         setFreeCode('');
-        setPreview('');
+        setRunKey(0);
         setShowPhone(false);
-        setResultHtml('');
+        setResultCode(null);
       }
     }, 1500);
   };
@@ -294,22 +295,13 @@ function ExamPage() {
                 options={{ fontSize: 13, minimap: { enabled: false }, wordWrap: 'on' }}
               />
               <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                <Button variant="outlined" onClick={() => setPreview(freeCode)}>▶ Run</Button>
+                <Button variant="outlined" onClick={() => setRunKey(k => k + 1)}>▶ Run</Button>
                 <Button variant="contained" onClick={handleFreeCodeSubmit}>✓ Submit</Button>
               </Box>
             </Box>
             <Box sx={{ flex: 1 }}>
-              <Typography variant="caption" color="#a0c4ff">Preview</Typography>
-              <Box sx={{ bgcolor: '#fff', borderRadius: 1, overflow: 'hidden', minHeight: 300 }}>
-                {preview && (
-                  <iframe
-                    title="preview"
-                    srcDoc={preview}
-                    style={{ width: '100%', minHeight: 300, border: 'none' }}
-                    sandbox="allow-scripts"
-                  />
-                )}
-              </Box>
+              <Typography variant="caption" color="#a0c4ff">Result</Typography>
+              <CodeRunner language={currentExercise.language || 'html'} code={freeCode} runKey={runKey} height={300} />
             </Box>
           </Box>
         )}
@@ -322,7 +314,7 @@ function ExamPage() {
       >
         Skip this exercise →
       </Button>
-      {showPhone && <Phone resultHtml={resultHtml} />}
+      {showPhone && resultCode && <Phone language={resultCode.language} code={resultCode.code} onClose={() => setShowPhone(false)} />}
     </Box>
   );
 }
