@@ -210,13 +210,13 @@ function TeacherDashboard({ activeTab }) {
   );
 
   return (
-    <Box sx={{ p: { xs: 1.5, md: 2 }, color: '#fff' }}>
+    <Box sx={{ p: { xs: 0, md: 2 }, color: '#fff' }}>
       <ToastContainer theme="dark" position="top-center" autoClose={2000} />
 
       {/* ---- HEADER ---- */}
       <Box sx={{
         ...darkCard,
-        p: 3, mb: 3,
+        p: { xs: 2, sm: 3 }, mb: 3,
         background: 'linear-gradient(135deg, rgba(100,255,218,0.06), rgba(79,195,247,0.03))',
         border: '1px solid rgba(100,255,218,0.12)',
       }}>
@@ -273,6 +273,7 @@ function TeacherDashboard({ activeTab }) {
           onChange={(_, v) => setTab(v)}
           variant="scrollable"
           scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{
             '& .MuiTab-root': {
               color: 'rgba(255,255,255,0.35)', fontSize: 12, fontWeight: 600,
@@ -291,15 +292,15 @@ function TeacherDashboard({ activeTab }) {
       {/* ---- STUDENTS TAB ---- */}
       {tab === 0 && (
         <Box sx={darkCard}>
-          <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <Typography sx={{ fontSize: 15, fontWeight: 700 }}>Your Students</Typography>
             <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', mt: 0.3 }}>
               Students who joined using your class code
             </Typography>
           </Box>
           {students.length === 0 ? <EmptyState emoji="👥" text={`No students yet — share code ${joinCode} with them`} /> : (
-            <TableContainer>
-              <Table>
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table sx={{ '& td, & th': { px: { xs: 1, sm: 2 }, whiteSpace: 'nowrap' } }}>
                 <TableHead>
                   <TableRow>
                     {['Student','Email','Phone','Joined'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}
@@ -331,7 +332,7 @@ function TeacherDashboard({ activeTab }) {
       {/* ---- EXERCISES TAB ---- */}
       {tab === 1 && (
         <Box sx={darkCard}>
-          <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Box>
               <Typography sx={{ fontSize: 15, fontWeight: 700 }}>Your Exercises</Typography>
               <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', mt: 0.3 }}>Create and manage practice exercises</Typography>
@@ -342,8 +343,8 @@ function TeacherDashboard({ activeTab }) {
             </Button>
           </Box>
           {exercises.length === 0 ? <EmptyState emoji="🏋️" text="No exercises yet — create your first one!" /> : (
-            <TableContainer>
-              <Table>
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table sx={{ '& td, & th': { px: { xs: 1, sm: 2 }, whiteSpace: 'nowrap' } }}>
                 <TableHead>
                   <TableRow>
                     {['Question','Language','Level','Blocks','XP','Deadline','Actions'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}
@@ -407,7 +408,7 @@ function TeacherDashboard({ activeTab }) {
       {/* ---- EXAMS TAB ---- */}
       {tab === 2 && (
         <Box sx={darkCard}>
-          <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Box>
               <Typography sx={{ fontSize: 15, fontWeight: 700 }}>Your Exams</Typography>
               <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', mt: 0.3 }}>Create exams and assign them to students</Typography>
@@ -418,8 +419,8 @@ function TeacherDashboard({ activeTab }) {
             </Button>
           </Box>
           {exams.length === 0 ? <EmptyState emoji="📝" text="No exams yet — create your first one!" /> : (
-            <TableContainer>
-              <Table>
+            <TableContainer sx={{ overflowX: 'auto' }}>
+              <Table sx={{ '& td, & th': { px: { xs: 1, sm: 2 }, whiteSpace: 'nowrap' } }}>
                 <TableHead>
                   <TableRow>
                     {['Title','Exercises','Time Limit','Deadline','Retry','Status','Actions'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}
@@ -484,12 +485,12 @@ function TeacherDashboard({ activeTab }) {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {/* Exercise submissions */}
           <Box sx={darkCard}>
-            <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
               <Typography sx={{ fontSize: 15, fontWeight: 700 }}>🏋️ Exercise Submissions</Typography>
             </Box>
             {exerciseSubmissions.length === 0 ? <EmptyState emoji="📭" text="No exercise submissions yet" /> : (
-              <TableContainer>
-                <Table>
+              <TableContainer sx={{ overflowX: 'auto' }}>
+                <Table sx={{ '& td, & th': { px: { xs: 1, sm: 2 }, whiteSpace: 'nowrap' } }}>
                   <TableHead>
                     <TableRow>{['Student','Exercise','Language','Level','Status','Assigned'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}</TableRow>
                   </TableHead>
@@ -518,12 +519,12 @@ function TeacherDashboard({ activeTab }) {
 
           {/* Exam submissions */}
           <Box sx={darkCard}>
-            <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
               <Typography sx={{ fontSize: 15, fontWeight: 700 }}>📝 Exam Submissions</Typography>
             </Box>
             {examSubmissions.length === 0 ? <EmptyState emoji="📭" text="No exam submissions yet" /> : (
-              <TableContainer>
-                <Table>
+              <TableContainer sx={{ overflowX: 'auto' }}>
+                <Table sx={{ '& td, & th': { px: { xs: 1, sm: 2 }, whiteSpace: 'nowrap' } }}>
                   <TableHead>
                     <TableRow>{['Student','Exam','Score','Grade','Completed'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}</TableRow>
                   </TableHead>
@@ -560,13 +561,13 @@ function TeacherDashboard({ activeTab }) {
       {tab === 4 && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Box sx={darkCard}>
-            <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
               <Typography sx={{ fontSize: 15, fontWeight: 700 }}>💡 Hint Usage</Typography>
               <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', mt: 0.3 }}>Students who used hints on your exercises</Typography>
             </Box>
             {hintUsage.length === 0 ? <EmptyState emoji="💡" text="No hints used yet" /> : (
-              <TableContainer>
-                <Table>
+              <TableContainer sx={{ overflowX: 'auto' }}>
+                <Table sx={{ '& td, & th': { px: { xs: 1, sm: 2 }, whiteSpace: 'nowrap' } }}>
                   <TableHead>
                     <TableRow>{['Exercise','Language','Total Uses','Students'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}</TableRow>
                   </TableHead>
@@ -592,7 +593,7 @@ function TeacherDashboard({ activeTab }) {
           </Box>
 
           <Box sx={darkCard}>
-            <Box sx={{ p: 2.5, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
               <Typography sx={{ fontSize: 15, fontWeight: 700 }}>🔁 Retry Statistics</Typography>
             </Box>
             {(!retryStats.exerciseRetries?.length && !retryStats.examRetries?.length)
@@ -602,7 +603,7 @@ function TeacherDashboard({ activeTab }) {
                   {retryStats.exerciseRetries?.length > 0 && (
                     <>
                       <Typography sx={{ px: 2.5, pt: 2, pb: 1, fontSize: 12, color: 'rgba(255,255,255,0.3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>Exercises</Typography>
-                      <TableContainer>
+                      <TableContainer sx={{ overflowX: 'auto' }}>
                         <Table size="small">
                           <TableHead>
                             <TableRow>{['Student','Exercise','Attempts','Done?'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}</TableRow>
@@ -624,7 +625,7 @@ function TeacherDashboard({ activeTab }) {
                   {retryStats.examRetries?.length > 0 && (
                     <>
                       <Typography sx={{ px: 2.5, pt: 2, pb: 1, fontSize: 12, color: 'rgba(255,255,255,0.3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>Exams</Typography>
-                      <TableContainer>
+                      <TableContainer sx={{ overflowX: 'auto' }}>
                         <Table size="small">
                           <TableHead>
                             <TableRow>{['Student','Exam','Attempts','Last Score'].map(h => <TableCell key={h} sx={th}>{h}</TableCell>)}</TableRow>

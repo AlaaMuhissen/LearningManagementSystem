@@ -13,7 +13,7 @@ import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import InsightsIcon from '@mui/icons-material/Insights';
 import BarChartIcon from '@mui/icons-material/BarChart';
-import { CircularProgress } from '@mui/material';
+import { CircularProgress, useMediaQuery } from '@mui/material';
 import { ShowProgress } from '../../Pages/Game/ShowProgress';
 import AppBarMU from './AppBar';
 import Header from './DrawerHeader';
@@ -103,6 +103,9 @@ const StudentContentOptions = [
 
 export default function Layout({ currentComponent }) {
   const { userData, logout } = useAuth();
+  // Phones get a slide-out drawer instead of a permanent icon rail, so the
+  // page content can use the full screen width.
+  const isPhone = useMediaQuery('(max-width:600px)');
   const [open, setOpen] = useState(window.innerWidth > 900);
   const [currentContent, setCurrentContent] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -115,6 +118,7 @@ export default function Layout({ currentComponent }) {
   const handleContentChange = (index) => {
     setCurrentCom(null);
     setCurrentIndex(index);
+    if (isPhone) setOpen(false);
     // For teacher — set the active tab based on sidebar selection
     if (userData?.role !== 'student') {
       const opt = TeacherContentOptions[index];
@@ -164,24 +168,48 @@ export default function Layout({ currentComponent }) {
       }}>
         <CssBaseline />
         <AppBarMU open={open} handleDrawerOpen={handleDrawerOpen} handleDrawerClose={handleDrawerClose} />
-        <Drawer variant="permanent" open={open}>
-          <Header open={open} handleDrawerOpen={handleDrawerOpen} handleDrawerClose={handleDrawerClose} />
-          {currentContent && (
-            <Sidebar
-              open={open}
-              contentOptions={currentContent}
-              handleContentChange={handleContentChange}
-              logout={logout}
-              handleDrawerOpen={handleDrawerOpen}
-              handleDrawerClose={handleDrawerClose}
-            />
-          )}
-        </Drawer>
+        {isPhone ? (
+          <MuiDrawer
+            variant="temporary"
+            open={open}
+            onClose={handleDrawerClose}
+            ModalProps={{ keepMounted: true }}
+            sx={{ '& .MuiDrawer-paper': { width: drawerWidth, maxWidth: '85vw', background: 'rgba(10, 14, 35, 0.98)', borderRight: '1px solid rgba(100, 255, 218, 0.08)' } }}
+          >
+            <Header open handleDrawerOpen={handleDrawerOpen} handleDrawerClose={handleDrawerClose} />
+            {currentContent && (
+              <Sidebar
+                open
+                contentOptions={currentContent}
+                handleContentChange={handleContentChange}
+                logout={logout}
+                handleDrawerOpen={handleDrawerOpen}
+                handleDrawerClose={handleDrawerClose}
+              />
+            )}
+          </MuiDrawer>
+        ) : (
+          <Drawer variant="permanent" open={open}>
+            <Header open={open} handleDrawerOpen={handleDrawerOpen} handleDrawerClose={handleDrawerClose} />
+            {currentContent && (
+              <Sidebar
+                open={open}
+                contentOptions={currentContent}
+                handleContentChange={handleContentChange}
+                logout={logout}
+                handleDrawerOpen={handleDrawerOpen}
+                handleDrawerClose={handleDrawerClose}
+              />
+            )}
+          </Drawer>
+        )}
         <Box
           component="main"
           sx={{
             flexGrow: 1,
-            p: { xs: 1.5, sm: 2, md: 3 },
+            p: { xs: 1, sm: 2, md: 3 },
+            // room to scroll the last buttons above the floating robot
+            pb: { xs: 10, sm: 2, md: 3 },
             minWidth: 0,
             maxWidth: '100%',
             overflow: 'hidden',

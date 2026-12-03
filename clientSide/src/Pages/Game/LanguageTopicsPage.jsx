@@ -17,9 +17,9 @@ function LanguageTopicsPage() {
   const cfg = LANG_CONFIG[language?.toLowerCase()] || LANG_CONFIG.default;
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box sx={{ p: { xs: 1, md: 3 } }}>
       {/* Header */}
-      <Box sx={{ mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Box sx={{ mb: { xs: 3, md: 4 }, display: 'flex', alignItems: 'center', gap: 2 }}>
         <Box sx={{
           width: 52, height: 52, borderRadius: '14px', fontSize: 26,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -46,8 +46,8 @@ function LanguageTopicsPage() {
       {/* Topic cards grid */}
       <Box sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' },
-        gap: 2,
+        gridTemplateColumns: { xs: '1fr 1fr', md: '1fr 1fr 1fr' },
+        gap: { xs: 1.5, sm: 2 },
       }}>
         {topics?.map((topic, i) => (
           <TopicCard

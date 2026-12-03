@@ -37,9 +37,9 @@ function JoinTeacher() {
   };
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', p: 3 }}>
+    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', p: { xs: 0, sm: 3 } }}>
       <ToastContainer />
-      <Paper sx={{ p: 5, maxWidth: 400, width: '100%', bgcolor: '#193255', borderRadius: 3, textAlign: 'center' }}>
+      <Paper sx={{ p: { xs: 3, sm: 5 }, maxWidth: 400, width: '100%', bgcolor: '#193255', borderRadius: 3, textAlign: 'center' }}>
         <GroupAddIcon sx={{ fontSize: 60, color: '#5698f0', mb: 2 }} />
         <Typography variant="h5" color="#fff" fontWeight="bold" gutterBottom>
           Join a Teacher
@@ -53,8 +53,8 @@ function JoinTeacher() {
             onChange={e => setCode(e.target.value.toUpperCase())}
             placeholder="e.g. A1B2C3"
             fullWidth
-            inputProps={{ maxLength: 10, style: { textAlign: 'center', fontSize: 28, letterSpacing: 8, fontWeight: 'bold' } }}
-            sx={{ mb: 3, '& input': { color: '#5698f0' } }}
+            inputProps={{ maxLength: 10, autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false }}
+            sx={{ mb: 3, '& input': { color: '#5698f0', textAlign: 'center', fontSize: { xs: 22, sm: 28 }, letterSpacing: { xs: 4, sm: 8 }, fontWeight: 'bold' } }}
           />
           <Button
             type="submit"

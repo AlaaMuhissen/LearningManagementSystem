@@ -10,7 +10,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import Editor from '@monaco-editor/react';
+import Editor from '../../Components/CodeEditor/CodeEditor';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useActiveExercise } from '../../Components/ActiveExerciseContext';

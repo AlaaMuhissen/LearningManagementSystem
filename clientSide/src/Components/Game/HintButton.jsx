@@ -47,7 +47,7 @@ function HintButton({ hint, reward, onHintUsed, questionId, exerciseId }) {
           color="warning"
           size="small"
           onClick={handleReveal}
-          sx={{ borderColor: '#FF9800', color: '#FF9800' }}
+          sx={{ borderColor: '#FF9800', color: '#FF9800', whiteSpace: 'nowrap' }}
         >
           Use Hint (-{reward - reducedPoints} pts)
         </Button>

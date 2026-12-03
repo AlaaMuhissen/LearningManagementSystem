@@ -556,6 +556,7 @@ function UserProfile() {
               helperText={emailError || 'A verification link will be sent to this address'}
               sx={{
                 flex: 1, minWidth: 220, ...fieldSx,
+                '& input': { fontSize: { xs: 16, sm: undefined } },
                 '& .MuiFormHelperText-root': { fontSize: '0.7rem', color: emailError ? undefined : 'rgba(255,255,255,0.35)' },
               }}
             />

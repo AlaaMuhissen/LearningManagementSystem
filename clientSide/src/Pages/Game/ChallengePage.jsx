@@ -29,7 +29,7 @@ function ChallengePage() {
 
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box sx={{ p: { xs: 1, md: 3 } }}>
       {/* Header */}
       <Box sx={{ mb: 4 }}>
         <Typography sx={{ fontSize: 13, color: 'rgba(255,255,255,0.3)', mb: 0.5, textTransform: 'uppercase', letterSpacing: 1 }}>
