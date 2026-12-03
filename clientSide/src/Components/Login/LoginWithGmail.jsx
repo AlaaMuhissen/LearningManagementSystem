@@ -4,6 +4,7 @@ import apiFetch from '../../config/apiFetch.js';
 import { auth } from '../../config/firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
+import { isInAppBrowser, IN_APP_BROWSER_MESSAGE, socialAuthErrorMessage } from './socialAuthHelpers';
 import BoyAvatar from '/boy.png';
 import GirlAvatar from '/girl.png';
 
@@ -33,6 +34,10 @@ export default function LoginWithGmail() {
 
   const signIn = async () => {
     setError('');
+    if (isInAppBrowser()) {
+      setError(IN_APP_BROWSER_MESSAGE);
+      return;
+    }
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
@@ -60,7 +65,7 @@ export default function LoginWithGmail() {
         // Don't treat this as "new user", that would attempt to create a
         // duplicate account for someone who actually already exists.
         console.error('Unexpected response checking for existing student:', res.status);
-        setError('Something went wrong signing in. Please try again.');
+        setError(`Something went wrong signing in (server answered ${res.status}). Please try again.`);
         return;
       }
 
@@ -81,7 +86,7 @@ export default function LoginWithGmail() {
       if (!createRes.ok) {
         const errBody = await safeJson(createRes);
         console.error('Failed to create student record:', createRes.status, errBody);
-        setError("Couldn't finish setting up your account. Please try again in a moment.");
+        setError(`Couldn't finish setting up your account (server answered ${createRes.status}). Please try again in a moment.`);
         return;
       }
 
@@ -93,8 +98,8 @@ export default function LoginWithGmail() {
         navigate('/dashboard'); // no id came back — nothing to key the avatar choice on, just proceed
       }
     } catch (error) {
-      console.error('Error signing in with Google:', error.message);
-      setError('Something went wrong signing in with Google. Please try again.');
+      console.error('Error signing in with Google:', error.code, error.message);
+      setError(socialAuthErrorMessage(error, 'Google'));
     }
   };
 

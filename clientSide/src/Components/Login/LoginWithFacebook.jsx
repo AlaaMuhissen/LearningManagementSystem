@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { auth } from '../../config/firebase';
 import { signInWithPopup, FacebookAuthProvider } from 'firebase/auth';
 import { useNavigate } from 'react-router-dom';
+import { isInAppBrowser, IN_APP_BROWSER_MESSAGE, socialAuthErrorMessage } from './socialAuthHelpers';
 import API_URL from '../../config/api.js';
 import apiFetch from '../../config/apiFetch.js';
 import BoyAvatar from '/boy.png';
@@ -33,6 +34,10 @@ export default function LoginWithFacebook() {
 
   const signIn = async () => {
     setError('');
+    if (isInAppBrowser()) {
+      setError(IN_APP_BROWSER_MESSAGE);
+      return;
+    }
     try {
       const provider = new FacebookAuthProvider();
       const result = await signInWithPopup(auth, provider);
@@ -52,7 +57,7 @@ export default function LoginWithFacebook() {
 
       if (res.status !== 404) {
         console.error('Unexpected response checking for existing student:', res.status);
-        setError('Something went wrong signing in. Please try again.');
+        setError(`Something went wrong signing in (server answered ${res.status}). Please try again.`);
         return;
       }
 
@@ -73,7 +78,7 @@ export default function LoginWithFacebook() {
       if (!createRes.ok) {
         const errBody = await safeJson(createRes);
         console.error('Failed to create student record:', createRes.status, errBody);
-        setError("Couldn't finish setting up your account. Please try again in a moment.");
+        setError(`Couldn't finish setting up your account (server answered ${createRes.status}). Please try again in a moment.`);
         return;
       }
 
@@ -85,8 +90,8 @@ export default function LoginWithFacebook() {
         navigate('/dashboard');
       }
     } catch (error) {
-      console.error('Error signing in with Facebook:', error.message);
-      setError('Something went wrong signing in with Facebook. Please try again.');
+      console.error('Error signing in with Facebook:', error.code, error.message);
+      setError(socialAuthErrorMessage(error, 'Facebook'));
     }
   };
 
