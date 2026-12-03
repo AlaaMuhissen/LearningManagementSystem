@@ -10,6 +10,8 @@ import HintButton from './HintButton';
 import { usePoints } from '../PointsContext';
 import CodeRunner from '../CodeRunner/CodeRunner';
 import { runnerKind } from '../CodeRunner/runnerKind';
+import { runTests } from '../CodeRunner/runTests';
+import TestResults from '../CodeRunner/TestResults';
 import { preloadPython } from '../CodeRunner/runPython';
 
 // Editor language and starter text for each course language
@@ -32,12 +34,17 @@ export default function CodeLevel({
   reward,
   hint,
   onHintUsed,
-  questionId
+  questionId,
+  tests = [],
 }) {
   const language = String(lan || 'html').toLowerCase();
   const editor = EDITOR[language] || EDITOR.html;
   const [code, setCode] = useState(editor.starter);
   const [runKey, setRunKey] = useState(0);
+  const [testResults, setTestResults] = useState(null);
+  const [checking, setChecking] = useState(false);
+  // JavaScript / Python questions with test cases are checked by running them
+  const hasTests = tests.length > 0 && (language === 'javascript' || language === 'python');
   const [hasRun, setHasRun] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const navigate = useNavigate();
@@ -75,17 +82,31 @@ export default function CodeLevel({
   };
 
   const handleSubmit = async () => {
-    if (!hasRun) {
+    if (!hasRun && !hasTests) {
       toast.warning('Run your code first!');
       return;
+    }
+
+    if (hasTests) {
+      setChecking(true);
+      setTestResults([]);
+      const results = await runTests(language, code, tests, { onProgress: setTestResults });
+      setChecking(false);
+      const passed = results.filter((r) => r.passed).length;
+      if (passed < results.length) {
+        toast.error(`${passed} of ${results.length} checks passed. Look at the ones marked ❌.`);
+        return;
+      }
     }
 
     // The server checks the code and gives this question's points once
     const result = await claimQuestionReward({ question_id: questionId, code });
     if (!result.ok) {
-      toast.error(result.status === 400
-        ? "Not quite yet. Re-read the task and check your code covers every part of it."
-        : 'Could not check your answer right now. Please try again.');
+      toast.error(result.status !== 400
+        ? 'Could not check your answer right now. Please try again.'
+        : hasTests
+          ? 'Your code passes the checks, but it misses something the task asks for (like a loop, a function or a list comprehension). Re-read the task.'
+          : 'Not quite yet. Re-read the task and check your code covers every part of it.');
       return;
     }
 
@@ -113,6 +134,8 @@ export default function CodeLevel({
           <HintButton hint={hint} reward={reward} onHintUsed={onHintUsed} questionId={questionId} />
         </div>
 
+        {hasTests && <TestResults tests={tests} results={testResults} running={checking} />}
+
         <div className="rounded-lg overflow-hidden border border-[#2d4a6e]">
           <Editor
             height="350px"
@@ -138,7 +161,7 @@ export default function CodeLevel({
           </button>
           <button
             onClick={handleSubmit}
-            disabled={isCorrect}
+            disabled={isCorrect || checking}
             className="bg-[#FF4CB7] hover:bg-[#e03da0] disabled:opacity-50 text-white font-bold py-2 px-6 rounded-lg transition-colors"
           >
             ✓ Submit

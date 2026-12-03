@@ -51,6 +51,29 @@ export const getAllQuestionAndAnswer = async (req, res) => {
       }
     });
 
+    // Test cases for level 3 questions (migration 005). Students see these:
+    // they are examples of what the code must do, not the answer.
+    const level3 = questionsByLevel[3] || [];
+    if (level3.length > 0) {
+      try {
+        const { rows: tests } = await pool.query(
+          `SELECT question_id, call_expr, inputs, expected
+           FROM question_test
+           WHERE question_id = ANY($1::int[])
+           ORDER BY question_id, position`,
+          [level3.map((q) => q.question_id)]
+        );
+        for (const q of level3) {
+          q.tests = tests
+            .filter((t) => t.question_id === q.question_id)
+            .map((t) => ({ call: t.call_expr || undefined, inputs: t.inputs || [], expected: t.expected }));
+        }
+      } catch (error) {
+        // 42P01: the question_test table doesn't exist yet. Questions still work without tests.
+        if (error.code !== '42P01') throw error;
+      }
+    }
+
     res.json(questionsByLevel);
   } catch (error) {
     console.error('Error fetching questions and answers:', error);
