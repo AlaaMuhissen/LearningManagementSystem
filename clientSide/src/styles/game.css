@@ -260,3 +260,56 @@
 .code-block {
   touch-action: none;
 }
+
+/* Blocks that are whole lines of code stack like an editor, with line numbers */
+.drop-zones-lines {
+  counter-reset: codeline;
+  padding-left: 30px;
+}
+
+.drop-zones-lines .drop-slot {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 4px;
+}
+
+.drop-zones-lines .drop-slot::before {
+  counter-increment: codeline;
+  content: counter(codeline);
+  position: absolute;
+  left: -30px;
+  width: 22px;
+  text-align: right;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.drop-zones-lines .slot-nub {
+  display: none;
+}
+
+.drop-zones-lines .code-block {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* Long lines in the blocks list stay readable */
+.blocks-list .code-block {
+  max-width: 100%;
+}
+
+.drop-zones-lines .drop-slot {
+  min-height: 38px;
+}
+
+.drop-zones-lines .code-block {
+  min-height: 34px;
+  padding: 6px 14px;
+}
+
+/* In the blocks list, show every block flush left; indentation shows once placed */
+.blocks-list .block-text {
+  white-space: nowrap;
+}
