@@ -187,6 +187,7 @@ export default function Layout({ currentComponent }) {
                 open
                 contentOptions={currentContent}
                 handleContentChange={handleContentChange}
+                activeIndex={currentIndex}
                 logout={logout}
                 handleDrawerOpen={handleDrawerOpen}
                 handleDrawerClose={handleDrawerClose}
@@ -201,6 +202,7 @@ export default function Layout({ currentComponent }) {
                 open={open}
                 contentOptions={currentContent}
                 handleContentChange={handleContentChange}
+                activeIndex={currentIndex}
                 logout={logout}
                 handleDrawerOpen={handleDrawerOpen}
                 handleDrawerClose={handleDrawerClose}

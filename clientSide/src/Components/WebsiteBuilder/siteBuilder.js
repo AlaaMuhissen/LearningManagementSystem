@@ -1,5 +1,8 @@
 // Turns the block list into HTML and CSS, and builds the preview page.
 
+import { addLoopGuards, LOOP_GUARD_RUNTIME } from '../CodeRunner/loopGuard';
+import { FORMAT_RUNTIME } from '../CodeRunner/consoleRuntime';
+
 export const STICKERS = [
   '⭐', '🌈', '🐱', '🐶', '🦄', '🐼', '🦊', '🐢',
   '⚽', '🏀', '🎮', '🎨', '🎵', '📚', '🚀', '🌍',
@@ -152,24 +155,50 @@ hr {
 `;
 }
 
+const escapeStyle = (css) => String(css || '').replace(/<\/style/gi, '<\\/style');
+const escapeScript = (js) => String(js || '').replace(/<\/script/gi, '<\\/script');
+
+// Sends console output and errors to the builder's console panel. One line,
+// so it never shifts the line numbers of the kid's script.
+const bridge = (token, lineOffset) => {
+  const script = `var __cqSend = function (t, x) { parent.postMessage({ __site: ${JSON.stringify(token)}, type: t, text: x }, '*'); };`
+    + FORMAT_RUNTIME
+    + `console.log = function () { __cqSend('log', __cqArgs(arguments)); }; console.info = console.log;`
+    + `console.warn = function () { __cqSend('warn', __cqArgs(arguments)); };`
+    + `console.error = function () { __cqSend('error', __cqArgs(arguments)); };`
+    + LOOP_GUARD_RUNTIME
+    + `window.onerror = function (m, s, l) { __cqSend('error', (l && l > ${lineOffset} ? 'Line ' + (l - ${lineOffset}) + ': ' : '') + String(m).replace(/^Uncaught /, '')); return true; };`;
+  return `<script>${script.replace(/\n/g, ' ')}</script>`;
+};
+
 /**
- * The full page for the preview iframe. The iframe runs without scripts, and
- * this policy also blocks every outside request (pictures, fonts, links to
- * other sites), so a page can only show what the kid wrote.
+ * The full page for the preview iframe. The iframe has no access to
+ * CodeQuest (sandboxed, without allow-same-origin), and this policy blocks
+ * every outside request (pictures, fonts, fetch), so a page can only show
+ * what the kid wrote. With `token`, the kid's JavaScript runs with loop
+ * protection and its console output is sent to the builder.
  */
-export function previewDocument({ html, css }) {
-  return `<!DOCTYPE html>
+export function previewDocument({ html, css, js = '', token = null }) {
+  const head = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>${css.replace(/<\/style/gi, '<\\/style')}</style>
+BRIDGE
+<style>${escapeStyle(css)}</style>
 </head>
 <body>
-${html}
-</body>
-</html>`;
+${html || ''}
+`;
+  if (!token || !js.trim()) {
+    return head.replace('BRIDGE', () => '') + '</body>\n</html>';
+  }
+  const before = head + '<script>\n';
+  const offset = before.split('\n').length - 1;
+  return before.replace('BRIDGE', () => bridge(token, offset))
+    + escapeScript(addLoopGuards(js))
+    + '\n</script>\n</body>\n</html>';
 }
 
 // Starter snippets for code mode
@@ -179,6 +208,14 @@ export const HTML_SNIPPETS = [
   { label: 'Sticker', code: '<span class="sticker">⭐</span>' },
   { label: 'List', code: '<ul>\n  <li>First</li>\n  <li>Second</li>\n  <li>Third</li>\n</ul>' },
   { label: 'Button', code: '<button>Click me</button>' },
+];
+
+// JavaScript starters: building blocks, not answers (Level 2 is the hard level)
+export const JS_SNIPPETS = [
+  { label: 'Find an element', code: "const title = document.querySelector('h1');" },
+  { label: 'When clicked', code: "document.querySelector('button').addEventListener('click', () => {\n  // what should happen?\n});" },
+  { label: 'Message', code: "alert('Hi!');" },
+  { label: 'Console', code: "console.log('It works!');" },
 ];
 
 export const CSS_SNIPPETS = [
