@@ -1,17 +1,16 @@
 import { List, ListItem, ListItemButton, ListItemIcon, ListItemText, Box, Tooltip, Avatar } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import BoltIcon from '@mui/icons-material/Bolt';
-import { useState } from 'react';
 import { useAuth } from '../Login/AuthContext';
 import { usePoints } from '../PointsContext';
 
-export default function Sidebar({ open, contentOptions, handleContentChange, logout }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+// activeIndex comes from Layout, so the highlight survives the sidebar being
+// redrawn (it used to reset to the first item)
+export default function Sidebar({ open, contentOptions, handleContentChange, logout, activeIndex = 0 }) {
   const { userData } = useAuth();
   const { points } = usePoints();
 
   const handleClick = (index) => {
-    setActiveIndex(index);
     handleContentChange(index);
   };
 

@@ -10,12 +10,15 @@ import BlockEditor from '../../Components/WebsiteBuilder/BlockEditor';
 import ThemePanel from '../../Components/WebsiteBuilder/ThemePanel';
 import SitePreview from '../../Components/WebsiteBuilder/SitePreview';
 import MissionList from '../../Components/WebsiteBuilder/MissionList';
-import { SITE_MISSIONS } from '../../Components/WebsiteBuilder/siteMissions';
+import PublishPanel from '../../Components/WebsiteBuilder/PublishPanel';
+import ConsolePanel from '../../Components/WebsiteBuilder/ConsolePanel';
+import { SITE_MISSIONS, level2Unlocked } from '../../Components/WebsiteBuilder/siteMissions';
 import {
-  emptySite, normalizeSite, siteHtml, siteCss, HTML_SNIPPETS, CSS_SNIPPETS,
+  emptySite, normalizeSite, siteHtml, siteCss, HTML_SNIPPETS, CSS_SNIPPETS, JS_SNIPPETS,
 } from '../../Components/WebsiteBuilder/siteBuilder';
 import { panel, chip } from '../../Components/WebsiteBuilder/styles';
 import { usePoints } from '../../Components/PointsContext';
+import { useAuth } from '../../Components/Login/AuthContext';
 
 const SAVE_DELAY = 1500;
 
@@ -29,21 +32,25 @@ const STATUS_TEXT = {
 
 export default function MyWebsite() {
   const { setTotalFromServer } = usePoints();
+  const { userData } = useAuth();
   const isNarrow = useMediaQuery('(max-width:900px)');
 
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState('blocks');
   const [site, setSite] = useState(emptySite);
-  const [code, setCode] = useState({ html: '', css: '' });
+  const [code, setCode] = useState({ html: '', css: '', js: '' });
   const [codeTab, setCodeTab] = useState('html');
   const [mobileTab, setMobileTab] = useState('build');
   const [missions, setMissions] = useState([]);
   const [status, setStatus] = useState('idle');
   const [celebrate, setCelebrate] = useState(null);
   const [confirmBlocks, setConfirmBlocks] = useState(false);
+  const [publish, setPublish] = useState(null);
+  const [consoleLines, setConsoleLines] = useState([]);
+  const [runKey, setRunKey] = useState(0);
   const skipNextSave = useRef(true);
 
-  const generated = useMemo(() => ({ html: siteHtml(site), css: siteCss(site) }), [site]);
+  const generated = useMemo(() => ({ html: siteHtml(site), css: siteCss(site), js: '' }), [site]);
   const page = mode === 'blocks' ? generated : code;
 
   // Load the saved page
@@ -58,9 +65,10 @@ export default function MyWebsite() {
         if (data.site) {
           setMode(data.site.mode === 'code' ? 'code' : 'blocks');
           setSite(normalizeSite(data.site.blocks));
-          setCode({ html: data.site.html || '', css: data.site.css || '' });
+          setCode({ html: data.site.html || '', css: data.site.css || '', js: data.site.js || '' });
         }
         setMissions(data.missions || []);
+        setPublish(data.publish || null);
       } catch (error) {
         console.error('Error loading website:', error);
       } finally {
@@ -106,7 +114,7 @@ export default function MyWebsite() {
       skipNextSave.current = false;
       return undefined;
     }
-    const timer = setTimeout(() => save({ mode, blocks: site, html: page.html, css: page.css }), SAVE_DELAY);
+    const timer = setTimeout(() => save({ mode, blocks: site, html: page.html, css: page.css, js: page.js }), SAVE_DELAY);
     return () => clearTimeout(timer);
   }, [loaded, mode, site, page, save]);
 
@@ -116,11 +124,35 @@ export default function MyWebsite() {
       // Start code mode from what the blocks make
       setCode(generated);
       setMode('code');
-    } else if (code.html === generated.html && code.css === generated.css) {
+    } else if (code.html === generated.html && code.css === generated.css && !code.js.trim()) {
       setMode('blocks');
     } else {
       setConfirmBlocks(true);
     }
+  };
+
+  const onConsole = useCallback((msg) => {
+    if (msg.type === 'clear') setConsoleLines([]);
+    else setConsoleLines((lines) => [...lines.slice(-49), msg]);
+  }, []);
+
+  // Publishing sends the saved page, so save the latest changes first
+  const requestPublish = async (slug) => {
+    await save({ mode, blocks: site, html: page.html, css: page.css, js: page.js });
+    const res = await apiFetch(`${API_URL}/api/site/me/publish`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'Could not send your site. Try again.');
+    setPublish((p) => ({ ...p, ...data }));
+  };
+
+  const takeDown = async () => {
+    const res = await apiFetch(`${API_URL}/api/site/me/publish`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Could not take your site offline. Try again.');
+    setPublish((p) => ({ ...p, live: false, pending: false, live_at: null, review_at: null }));
   };
 
   const addSnippet = (snippet) => {
@@ -160,11 +192,12 @@ export default function MyWebsite() {
           >
             <Tab value="html" label="HTML" />
             <Tab value="css" label="CSS" />
+            <Tab value="js" label="JS ⚡" />
           </Tabs>
           <Editor
             key={codeTab}
             height="360px"
-            language={codeTab}
+            language={codeTab === 'js' ? 'javascript' : codeTab}
             value={code[codeTab]}
             onChange={(val) => setCode((c) => ({ ...c, [codeTab]: val || '' }))}
             options={{ fontSize: 14, minimap: { enabled: false }, wordWrap: 'on', scrollBeyondLastLine: false }}
@@ -172,8 +205,13 @@ export default function MyWebsite() {
           <Box sx={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', mt: 1.5, mb: 0.75 }}>
             ADD TO YOUR {codeTab.toUpperCase()}
           </Box>
+          {codeTab === 'js' && !level2Unlocked(missions) && (
+            <Box sx={{ fontSize: 12, color: '#f9a8d4', mb: 1 }}>
+              🔒 JavaScript missions open after Level 1, but you can already try things out here.
+            </Box>
+          )}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {(codeTab === 'html' ? HTML_SNIPPETS : CSS_SNIPPETS).map((s) => (
+            {({ html: HTML_SNIPPETS, css: CSS_SNIPPETS, js: JS_SNIPPETS })[codeTab].map((s) => (
               <Box key={s.label} component="button" type="button" onClick={() => addSnippet(s.code)} sx={chip}>
                 + {s.label}
               </Box>
@@ -187,11 +225,31 @@ export default function MyWebsite() {
   const preview = (
     <Box>
       <Box sx={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', mb: 0.75 }}>👀 LIVE PREVIEW</Box>
-      <SitePreview html={page.html} css={page.css} height={isNarrow ? 520 : 460} />
+      <SitePreview
+        html={page.html}
+        css={page.css}
+        js={page.js}
+        runScripts
+        onConsole={onConsole}
+        runKey={runKey}
+        height={isNarrow ? 520 : 460}
+      />
+      {mode === 'code' && <ConsolePanel lines={consoleLines} onRerun={() => setRunKey((k) => k + 1)} />}
     </Box>
   );
 
-  const missionList = <MissionList completed={missions} />;
+  const missionList = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <MissionList completed={missions} />
+      <PublishPanel
+        publish={publish}
+        level1Done={level2Unlocked(missions)}
+        suggestedSlug={userData?.username ? `${userData.username}-site` : ''}
+        onRequest={requestPublish}
+        onTakeDown={takeDown}
+      />
+    </Box>
+  );
 
   return (
     <Box sx={{ p: { xs: 0.5, md: 2 }, color: '#fff' }}>
@@ -273,7 +331,7 @@ export default function MyWebsite() {
       <Dialog open={confirmBlocks} onClose={() => setConfirmBlocks(false)}>
         <DialogTitle>Go back to blocks?</DialogTitle>
         <DialogContent>
-          The changes you made in code mode will be lost. Your page will go back to what your blocks make.
+          The changes you made in code mode, and your JavaScript, will be lost. Your page will go back to what your blocks make.
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmBlocks(false)}>Stay in code</Button>

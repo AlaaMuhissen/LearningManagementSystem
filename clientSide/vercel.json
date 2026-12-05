@@ -1,7 +1,39 @@
 {
   "rewrites": [
-    { "source": "/__/auth/:path*", "destination": "https://learningmanagementsystem-fa968.firebaseapp.com/__/auth/:path*" },
-    { "source": "/__/firebase/:path*", "destination": "https://learningmanagementsystem-fa968.firebaseapp.com/__/firebase/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://learningmanagementsystem-fa968.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://learningmanagementsystem-fa968.firebaseapp.com/__/firebase/:path*"
+    },
+    {
+      "source": "/s/:slug",
+      "destination": "https://learningmanagementsystem.onrender.com/s/:slug"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/s/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
   ]
 }
